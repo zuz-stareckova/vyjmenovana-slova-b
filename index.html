@@ -1903,7 +1903,7 @@
             });
         }
 
-        /* ================= FINÁLNÍ ZÁMEK ================= */
+       /* ================= FINÁLNÍ ZÁMEK A ODESLÁNÍ VÝSLEDKŮ ================= */
         function checkFinalCode() {
             hideOwl();
             const code = ['d1','d2','d3','d4','d5'].map(id => document.getElementById(id).value.trim()).join('');
@@ -1914,11 +1914,33 @@
                 document.getElementById('lock-panel').style.display = 'none';
                 document.getElementById('diploma-box').style.display = 'block';
                 document.getElementById('owl-text').innerText = "Hurá! Krystal je zachráněn! Napiš si své jméno do diplomu a můžeš si ho vytisknout!";
+
+                // Odeslání výsledků do Google Tabulky
+                if (window.gameSession && typeof sendGameResults === 'function') {
+                    const errs = window.gameSession.errors || [0, 0, 0, 0, 0];
+                    const totalErrs = errs.reduce((a, b) => a + b, 0);
+                    sendGameResults(totalErrs, errs[0], errs[1], errs[2], errs[3], errs[4]);
+                }
             } else {
                 playSound('error');
                 fb.innerHTML = "<span style='color:#f87171'>❌ Zámek cvakl, ale neotevřel se. Zkontroluj čísla v horním zápisníku!</span>";
             }
         }
+
+        // Automatické započítání každé chyby podle aktivní komnaty
+        const _origPlaySound = playSound;
+        playSound = function(type) {
+            if (type === 'error' && window.gameSession) {
+                for (let r = 1; r <= 5; r++) {
+                    const scr = document.getElementById('screen-r' + r);
+                    if (scr && scr.classList.contains('active')) {
+                        window.gameSession.errors[r - 1]++;
+                        break;
+                    }
+                }
+            }
+            return _origPlaySound.apply(this, arguments);
+        };
 
         /* Inicializace umístění Sovy Běly po načtení stránky */
         updateOwlPlacement('screen-intro');
