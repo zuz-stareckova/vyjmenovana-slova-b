@@ -1951,17 +1951,17 @@
   }
   .auth-btn:hover { background: #4338ca; }
   .auth-btn:disabled { background: #94a3b8; cursor: wait; }
-  #auth-error { color: #dc2626; font-size: 14px; margin-top: 12px; font-weight: 600; min-height: 20px; }
+  .auth-error-msg { color: #dc2626; font-size: 14px; margin-top: 12px; font-weight: 600; min-height: 20px; }
 </style>
 
 <div id="auth-overlay">
   <div class="auth-card">
-    <h2>🦉 Vstup do hry</h2>
+    <h2>🦉 Vstup do hry (v2)</h2>
     <p>Zadej své jméno a kód třídy od paní učitelky.</p>
-    <input type="text" id="auth-student-name" class="auth-input" placeholder="Tvé jméno (např. Jan Novák)" autocomplete="off">
-    <input type="text" id="auth-class-code" class="auth-input" placeholder="Kód třídy (pro zkoušku napiš DEMO)" style="text-transform:uppercase;" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAndStart()">
-    <button type="button" id="auth-start-btn" class="auth-btn" onclick="verifyAndStart()">Odemknout hru</button>
-    <div id="auth-error"></div>
+    <input type="text" class="auth-input js-name" placeholder="Tvé jméno (např. Jan Novák)" autocomplete="off">
+    <input type="text" class="auth-input js-code" placeholder="Kód třídy (pro zkoušku napiš DEMO)" style="text-transform:uppercase;" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAndStart(this)">
+    <button type="button" class="auth-btn" onclick="verifyAndStart(this)">Odemknout hru</button>
+    <div class="auth-error-msg"></div>
   </div>
 </div>
 
@@ -1969,14 +1969,15 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMmCv3iovqrBfn6TVfTb_NcTRgOvQEcPCAoMw3J25BMBGu-sPmoH5fhHcGCbvDmlCa2A/exec";
   window.gameSession = { name: "", code: "", startTime: 0, errors: [0, 0, 0, 0, 0], sent: false };
 
-  async function verifyAndStart() {
-    const nameInput = document.getElementById("auth-student-name").value.trim();
-    const codeInput = document.getElementById("auth-class-code").value.trim().toUpperCase();
-    const errBox = document.getElementById("auth-error");
-    const btn = document.getElementById("auth-start-btn");
+  async function verifyAndStart(el) {
+    const card = el.closest(".auth-card");
+    const nameInput = card.querySelector(".js-name").value.trim();
+    const codeInput = card.querySelector(".js-code").value.trim().toUpperCase();
+    const errBox = card.querySelector(".auth-error-msg");
+    const btn = card.querySelector(".auth-btn");
 
     if (!nameInput || !codeInput) {
-      errBox.textContent = "Vyplň prosím své jméno i kód třídy.";
+      errBox.textContent = "Zadej prosím jméno i kód třídy.";
       return;
     }
 
@@ -1992,9 +1993,9 @@
         window.gameSession.name = nameInput;
         window.gameSession.code = codeInput;
         window.gameSession.startTime = Date.now();
-        document.getElementById("auth-overlay").style.display = "none";
+        card.parentElement.style.display = "none";
       } else {
-        errBox.textContent = "Neplatný nebo neaktivní kód třídy. Zkontroluj překlepy.";
+        errBox.textContent = "Neplatný nebo neaktivní kód třídy.";
         btn.disabled = false;
         btn.textContent = "Odemknout hru";
       }
