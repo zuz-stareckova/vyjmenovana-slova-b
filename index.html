@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Záhada ztraceného B-krystalu | Úniková hra (3. třída)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #fbbf24;
+            --gold-dark: #d97706;
+            --sky: #38bdf8;
+            --success: #34d399;
+            --danger: #f87171;
+            --glass-bg: rgba(15, 23, 42, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Nunito', 'Segoe UI', sans-serif;
+            user-select: none;
+        }
+
+        h1, h2, .game-title, .mirror-word, .letter-btn, .scale-pan-text {
+            font-family: 'Baloo 2', 'Nunito', sans-serif;
+            letter-spacing: 0.2px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #090d16;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* HORNÍ LIŠTA */
+        .top-bar {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 8px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .game-title {
+            font-size: 1.35rem;
+            color: var(--gold);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+        }
+
+        .title-icon {
+            width: 36px;
+            height: 36px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-btn img {
+            width: 28px;
+            height: 28px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: var(--gold);
+            transform: translateY(-1px);
+        }
+
+        .notebook {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 5px 14px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .code-slot {
+            width: 32px;
+            height: 36px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px dashed rgba(251, 191, 36, 0.5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--gold);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .code-slot.unlocked {
+            border-style: solid;
+            border-color: var(--gold);
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* OBRAZOVKY S PODKRESOVÝM POZADÍM */
+        .screen {
+            flex: 1;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 20px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #screen-room1 {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.25), rgba(9, 13, 22, 0.35)), url('komnata1.jpg'), url('komnata1.png'), url('komnata1.jpeg'), radial-gradient(circle, #312e81, #0f172a);
+        }
+        #screen-room2 {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.25), rgba(9, 13, 22, 0.35)), url('komnata2.jpg'), url('komnata2.png'), url('komnata2.jpeg'), radial-gradient(circle, #064e3b, #0f172a);
+        }
+        #screen-room3 {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.25), rgba(9, 13, 22, 0.35)), url('komnata3.jpg'), url('komnata3.png'), url('komnata3.jpeg'), radial-gradient(circle, #78350f, #0f172a);
+        }
+        #screen-room4 {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.25), rgba(9, 13, 22, 0.35)), url('komnata4.jpg'), url('komnata4.png'), url('komnata4.jpeg'), radial-gradient(circle, #3730a3, #0f172a);
+        }
+        #screen-room5 {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.25), rgba(9, 13, 22, 0.35)), url('komnata5.jpg'), url('komnata5.png'), url('komnata5.jpeg'), radial-gradient(circle, #1e1b4b, #0f172a);
+        }
+        #screen-chest {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.3), rgba(9, 13, 22, 0.45)), url('finale.jpg'), url('finale.png'), url('hrad.jpg'), radial-gradient(circle, #78350f, #0f172a);
+            justify-content: center;
+        }
+
+        /* MODERNÍ GLASSMORPHISM PANELY */
+        .floating-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 14px 32px;
+            text-align: center;
+            max-width: 820px;
+            width: 100%;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .floating-header h2 {
+            margin: 0 0 4px 0;
+            color: var(--gold);
+            font-size: 1.7rem;
+            line-height: 1.2;
+        }
+
+        .floating-header p {
+            margin: 0;
+            font-size: 1.05rem;
+            color: #e2e8f0;
+        }
+
+        .floating-footer {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 10px 28px;
+            text-align: center;
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 6px;
+        }
+
+        /* MODERNÍ 3D TLAČÍTKO */
+        .btn {
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1e1b18;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b45309, 0 12px 24px rgba(0, 0, 0, 0.35);
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 7px 0 #b45309, 0 16px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b45309, 0 6px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ÚVODNÍ OBRAZOVKA - RESPONZIVNÍ 3-SLOUPCOVÝ GRID (VŽDY PŘESNĚ NA STŘED) */
+        #screen-intro {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.35), rgba(9, 13, 22, 0.45)), url('hrad.jpg'), url('hrad.png'), url('hrad.jpeg'), radial-gradient(circle, #1e3a8a, #0f172a);
+            display: none;
+            min-height: calc(100vh - 58px);
+            padding: 24px 32px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        #screen-intro.active {
+            display: grid;
+            grid-template-columns: 1fr minmax(320px, 640px) 1fr;
+            gap: 28px;
+        }
+
+        .villain-box {
+            grid-column: 1;
+            justify-self: end;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 240px;
+        }
+
+        .villain-bubble {
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e293b;
+            border-radius: 22px;
+            padding: 13px 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            line-height: 1.4;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+            position: relative;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .villain-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 11px 11px 0;
+            border-style: solid;
+            border-color: rgba(255, 255, 255, 0.96) transparent transparent;
+        }
+
+        .villain-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 28px;
+            border: 3px solid rgba(248, 113, 113, 0.8);
+            background: #1e293b;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .villain-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .villain-tag {
+            background: rgba(239, 68, 68, 0.94);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 4px 14px;
+            border-radius: 50px;
+            margin-top: -12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 2;
+        }
+
+        .story-pill {
+            grid-column: 2;
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 32px;
+            padding: 36px 40px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .story-pill h1 {
+            color: var(--gold);
+            margin: 0 0 16px 0;
+            font-size: clamp(1.45rem, 2.3vw, 2.05rem);
+            line-height: 1.2;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+        }
+
+        .story-pill p {
+            font-size: 1.12rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+            margin-bottom: 26px;
+        }
+
+        /* MAPA HRADU */
+        #screen-map {
+            background-color: #12100e;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .map-board {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9;
+            background-image: url('mapa.jpg'), url('mapa.png'), url('mapa.jpeg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 28px;
+            border: 2px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            overflow: hidden;
+        }
+
+        .map-header-pill {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #f8fafc;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            white-space: nowrap;
+            z-index: 15;
+        }
+
+        .map-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(56, 189, 248, 0.75);
+            border-radius: 24px;
+            padding: 10px 12px 12px;
+            width: 185px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .map-pin:hover {
+            transform: translate(-50%, -56%) scale(1.08);
+            border-color: var(--gold);
+            background: rgba(30, 41, 59, 0.94);
+            z-index: 20;
+        }
+
+        .map-pin.done {
+            border-color: var(--success);
+            background: rgba(6, 78, 59, 0.88);
+        }
+
+        .map-pin.chest {
+            border-color: var(--gold);
+            background: rgba(120, 53, 15, 0.9);
+            width: 205px;
+        }
+
+        .pin-badge {
+            position: absolute;
+            top: -11px;
+            right: -6px;
+            background: #0284c7;
+            color: #fff;
+            font-weight: 800;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+            z-index: 2;
+        }
+
+        .map-pin.done .pin-badge { background: #059669; }
+        .map-pin.chest .pin-badge { background: #d97706; }
+
+        .pin-img {
+            width: 124px;
+            height: 124px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-top: -18px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+            transition: transform 0.25s ease;
+        }
+
+        .map-pin.chest .pin-img {
+            width: 136px;
+            height: 136px;
+        }
+
+        .map-pin:hover .pin-img {
+            transform: scale(1.07);
+        }
+
+        .pin-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        #node-1 { top: 28%; left: 20%; }
+        #node-2 { top: 74%; left: 18%; }
+        #node-3 { top: 25%; left: 68%; }
+        #node-4 { top: 49%; left: 86%; }
+        #node-5 { top: 79%; left: 66%; }
+        #node-chest { top: 53%; left: 48%; }
+
+        @media (max-width: 780px) {
+            .map-board { aspect-ratio: auto; padding: 75px 15px 25px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 15px; }
+            .map-pin { position: relative; top: auto !important; left: auto !important; transform: none !important; width: 46%; min-width: 155px; }
+            .pin-img { width: 100px; height: 100px; }
+        }
+
+        /* STANOVIŠTĚ 1 - ZRCADLA */
+        .sentence-pill {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 22px;
+            padding: 16px 32px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-soft);
+            max-width: 780px;
+            text-align: center;
+        }
+
+        .mirrors-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .mirror {
+            width: 220px;
+            height: 255px;
+            background: linear-gradient(145deg, rgba(224, 242, 254, 0.92), rgba(125, 211, 252, 0.88));
+            backdrop-filter: blur(8px);
+            border: 6px solid var(--gold);
+            border-radius: 110px 110px 28px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            cursor: pointer;
+            box-shadow: inset 0 0 30px rgba(255,255,255,0.9), 0 18px 35px rgba(0,0,0,0.55);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .mirror:hover { transform: translateY(-6px) scale(1.04); }
+        .mirror-word { font-size: 2.25rem; color: #0f172a; }
+        .mirror-sub { font-size: 0.95rem; color: #334155; margin-top: 6px; font-weight: 700; text-align: center; }
+        .mirror.shake { animation: shake 0.4s; background: rgba(148, 163, 184, 0.9); }
+        .mirror.correct { background: linear-gradient(145deg, #6ee7b7, #10b981); border-color: #fff; }
+
+        /* STANOVIŠTĚ 2 - SKŘÍŇKA SLOV A VIDITELNÁ TRUHLIČKA */
+        .chest-showcase {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(251, 191, 36, 0.55);
+            border-radius: 26px;
+            padding: 14px 26px;
+            max-width: 780px;
+            width: 100%;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chest-top-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .chest-collected-slots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            min-height: 48px;
+        }
+
+        .collected-slot {
+            min-width: 135px;
+            height: 46px;
+            border-radius: 14px;
+            border: 2px dashed rgba(251, 191, 36, 0.4);
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.35);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .collected-slot.filled {
+            border-style: solid;
+            border-color: #34d399;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+            animation: popIn 0.35s ease-out;
+        }
+
+        .cards-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            max-width: 780px;
+        }
+
+        .word-card {
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e293b;
+            border-radius: 18px;
+            padding: 14px 28px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #cbd5e1, 0 12px 24px rgba(0,0,0,0.45);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .word-card:hover { transform: translateY(-4px) scale(1.05); background: #fef3c7; }
+        .word-card.collected { opacity: 0.22; transform: scale(0.92); pointer-events: none; box-shadow: none; }
+        .word-card.shake { animation: shake 0.4s; background: #fee2e2; color: #b91c1c; }
+
+        /* STANOVIŠTĚ 3 - BLUDIŠTĚ V KNIHOVNĚ (10 KROKŮ) */
+        .maze-track {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 12px 22px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .maze-step {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            transition: all 0.3s ease;
+        }
+
+        .maze-step.active {
+            background: var(--gold);
+            color: #0f172a;
+            transform: scale(1.22);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.7);
+        }
+
+        .maze-step.passed { background: var(--success); color: #064e3b; }
+
+        .maze-card {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 28px;
+            padding: 28px 36px;
+            text-align: center;
+            max-width: 700px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .maze-sentence { font-size: 1.5rem; font-weight: 700; margin-bottom: 22px; }
+        .maze-options { display: flex; justify-content: center; gap: 24px; }
+        .letter-btn {
+            width: 84px;
+            height: 84px;
+            font-size: 2.3rem;
+            border-radius: 22px;
+            border: none;
+            background: linear-gradient(180deg, #60a5fa, #2563eb);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1e40af, 0 12px 24px rgba(0,0,0,0.45);
+            transition: all 0.15s ease;
+        }
+        .letter-btn:hover { transform: translateY(-3px); background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 6px 0 #92400e; }
+
+        /* STANOVIŠTĚ 4 - DETEKTIVNÍ LUPA */
+        .parchment-letter {
+            background: rgba(255, 251, 235, 0.96);
+            color: #292524;
+            border-radius: 26px;
+            padding: 26px 34px;
+            max-width: 740px;
+            font-size: 1.32rem;
+            line-height: 1.95;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+            text-align: center;
+        }
+
+        .letter-body {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .clickable-word {
+            padding: 2px 7px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-weight: 700;
+            border: 2px solid transparent;
+        }
+
+        .clickable-word:hover { background: rgba(251, 191, 36, 0.3); }
+        .clickable-word.selected {
+            background: #fef08a;
+            border-color: #d97706;
+            color: #92400e;
+            font-weight: 800;
+        }
+        .clickable-word.fixed {
+            background: #bbf7d0;
+            border-color: #16a34a;
+            color: #166534;
+            font-weight: 800;
+            cursor: default;
+        }
+        .clickable-word.wrong-final {
+            background: #fecaca;
+            border-color: #dc2626;
+            color: #991b1b;
+            animation: shake 0.4s;
+        }
+
+        .stars-bar { font-size: 1.5rem; margin-bottom: 10px; text-align: center; font-weight: 800; color: #92400e; }
+
+        /* STANOVIŠTĚ 5 - REALISTICKÁ NAKLÁNĚCÍ VÁHA */
+        .scale-arena {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 28px;
+            padding: 22px 30px 26px;
+            max-width: 780px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .scale-machine {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            height: 215px;
+            margin: 0 auto 18px;
+        }
+
+        .scale-pillar {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 155px;
+            background: linear-gradient(90deg, #b45309, #fbbf24, #b45309);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .scale-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 20px;
+            background: linear-gradient(180deg, #f59e0b, #92400e);
+            border-radius: 12px 12px 4px 4px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.6);
+        }
+
+        .scale-pivot {
+            position: absolute;
+            top: 38px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef08a, #d97706);
+            border: 3px solid #78350f;
+            z-index: 5;
+        }
+
+        .scale-beam {
+            position: absolute;
+            top: 47px;
+            left: 50%;
+            width: 440px;
+            height: 10px;
+            margin-left: -220px;
+            background: linear-gradient(180deg, #fde047, #d97706);
+            border-radius: 6px;
+            transform-origin: center center;
+            transform: rotate(-11deg);
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+        }
+
+        .scale-beam.balanced {
+            transform: rotate(0deg);
+        }
+
+        .scale-hanger {
+            position: absolute;
+            top: 6px;
+            width: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: top center;
+            transform: rotate(11deg);
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .scale-beam.balanced .scale-hanger {
+            transform: rotate(0deg);
+        }
+
+        .scale-hanger.left { left: -95px; }
+        .scale-hanger.right { right: -95px; }
+
+        .scale-chains {
+            width: 90px;
+            height: 46px;
+            border-left: 2px solid rgba(251, 191, 36, 0.75);
+            border-right: 2px solid rgba(251, 191, 36, 0.75);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: linear-gradient(180deg, rgba(251,191,36,0.2), transparent);
+        }
+
+        .scale-pan-card {
+            background: rgba(30, 41, 59, 0.96);
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            padding: 10px 14px;
+            width: 225px;
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fef08a;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.55);
+            line-height: 1.3;
+        }
+
+        .scale-pan-card.right-pan {
+            border-style: dashed;
+            border-color: rgba(56, 189, 248, 0.65);
+            color: #94a3b8;
+            font-size: 1.15rem;
+        }
+
+        .scale-pan-card.right-pan.weighted {
+            border-style: solid;
+            border-color: #34d399;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #fff;
+            font-size: 1.35rem;
+            font-weight: 800;
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.55);
+        }
+
+        .riddle-options { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+        .riddle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1.5px solid rgba(56, 189, 248, 0.6);
+            border-radius: 50px;
+            padding: 12px 26px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .riddle-btn:hover { background: #0284c7; border-color: #fff; transform: translateY(-2px); }
+
+        @media (max-width: 620px) {
+            .scale-beam { width: 290px; margin-left: -145px; }
+            .scale-pan-card { width: 155px; font-size: 0.82rem; padding: 8px; }
+            .scale-hanger.left { left: -65px; }
+            .scale-hanger.right { right: -65px; }
+        }
+
+        /* FINÁLNÍ ZÁMEK A DIPLOM */
+        .lock-panel {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 32px;
+            padding: 36px 40px;
+            max-width: 620px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.75);
+        }
+
+        .digit-inputs { display: flex; justify-content: center; gap: 12px; margin: 22px 0; }
+        .digit-input {
+            width: 56px;
+            height: 68px;
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            border-radius: 16px;
+            border: 2px solid var(--gold);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            outline: none;
+        }
+        .digit-input:focus { box-shadow: 0 0 15px rgba(251, 191, 36, 0.6); }
+
+        .diploma-box {
+            display: none;
+            background: rgba(255, 251, 235, 0.98);
+            color: #1e293b;
+            border: 6px solid #f59e0b;
+            border-radius: 32px;
+            padding: 34px 40px;
+            max-width: 660px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.85);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .diploma-box h1 { color: #b45309; margin-bottom: 10px; }
+        .name-input {
+            padding: 12px 18px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: 2px solid #f59e0b;
+            border-radius: 50px;
+            text-align: center;
+            margin: 10px 0;
+            width: 85%;
+            max-width: 340px;
+            outline: none;
+        }
+
+        /* MODERNÍ SOVA BĚLA V ROHU A NA ÚVODNÍ STRÁNCE */
+        .owl-widget {
+            position: fixed;
+            bottom: 18px;
+            right: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            z-index: 200;
+            animation: floatOwl 3.5s ease-in-out infinite;
+        }
+
+        .owl-avatar-frame {
+            width: 125px;
+            height: 125px;
+            border-radius: 30px;
+            border: 3px solid rgba(251, 191, 36, 0.85);
+            background: #1e293b;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.65);
+            overflow: hidden;
+            transition: transform 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .owl-widget:hover .owl-avatar-frame { transform: scale(1.06); }
+        .owl-avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        .owl-label {
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #1e1b18;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 4px 14px;
+            border-radius: 50px;
+            margin-top: -12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            z-index: 2;
+        }
+
+        .owl-bubble {
+            position: fixed;
+            bottom: 165px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e293b;
+            padding: 16px 20px;
+            border-radius: 22px;
+            max-width: 310px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+            display: none;
+            font-size: 0.98rem;
+            font-weight: 600;
+            line-height: 1.45;
+            z-index: 201;
+            animation: popIn 0.25s ease-out;
+        }
+
+        .owl-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            right: 48px;
+            border-width: 11px 11px 0;
+            border-style: solid;
+            border-color: rgba(255, 255, 255, 0.96) transparent transparent;
+        }
+
+        /* SOVA BĚLA NA ÚVODNÍ STRÁNCE (ŠIROKÝ MONITOR) */
+        @media (min-width: 1181px) {
+            body.on-intro .owl-widget {
+                position: static;
+                grid-column: 3;
+                justify-self: start;
+                animation: floatOwl 3.5s ease-in-out infinite;
+            }
+
+            body.on-intro .owl-avatar-frame {
+                width: 150px;
+                height: 150px;
+            }
+
+            body.on-intro .owl-bubble {
+                position: fixed;
+                bottom: auto;
+                top: 22%;
+                right: 40px;
+            }
+        }
+
+        /* RESPONZIVITA PŘI ZMENŠENÍ OKNA (TABLET / MENŠÍ MONITOR) */
+        @media (max-width: 1180px) {
+            #screen-intro.active {
+                grid-template-columns: 1fr 1fr;
+                align-content: center;
+                gap: 20px;
+                padding-bottom: 30px;
+            }
+
+            .story-pill {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                max-width: 620px;
+            }
+
+            .villain-box {
+                grid-column: 1;
+                grid-row: 2;
+                justify-self: end;
+                width: auto;
+                max-width: 240px;
+            }
+
+            body.on-intro .owl-widget {
+                position: static;
+                grid-column: 2;
+                grid-row: 2;
+                justify-self: start;
+                align-self: end;
+            }
+
+            .villain-avatar,
+            body.on-intro .owl-avatar-frame {
+                width: 115px;
+                height: 115px;
+            }
+
+            body.on-intro .owl-bubble {
+                bottom: 160px;
+                right: 50%;
+                transform: translateX(50%);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        @keyframes floatOwl {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 300;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(720deg); }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #diploma-box, #diploma-box * { visibility: visible; }
+            #diploma-box { position: fixed; left: 0; top: 0; width: 100%; box-shadow: none; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="on-intro">
+
+    <!-- HORNÍ LIŠTA -->
+    <div class="top-bar">
+        <div class="nav-group">
+            <span class="game-title">
+                <img src="icon_crystal.png" alt="Krystal" class="title-icon" onerror="fixImage(this, 'icon_crystal', '💎')">
+                Záhada B-krystalu
+            </span>
+            <button class="nav-btn" onclick="showScreen('screen-intro')">
+                <img src="icon_home.png" alt="Úvod" onerror="fixImage(this, 'icon_home', '🏠')">
+                Úvod
+            </button>
+            <button class="nav-btn" onclick="showScreen('screen-map')">
+                <img src="icon_map.png" alt="Mapa" onerror="fixImage(this, 'icon_map', '🗺️')">
+                Mapa hradu
+            </button>
+            <button class="nav-btn" id="sound-btn" onclick="toggleSound()">🔊 Zvuk</button>
+        </div>
+        <div class="notebook">
+            <span>Kód:</span>
+            <div class="code-slot" id="slot-1">?</div>
+            <div class="code-slot" id="slot-2">?</div>
+            <div class="code-slot" id="slot-3">?</div>
+            <div class="code-slot" id="slot-4">?</div>
+            <div class="code-slot" id="slot-5">?</div>
+        </div>
+    </div>
+
+    <!-- 0. ÚVODNÍ OBRAZOVKA -->
+    <div class="screen active" id="screen-intro">
+        <div class="villain-box">
+            <div class="villain-bubble">
+                „Hahaha! Váš vzácný kristál jsem zamkl do truhly na pět čísel! Všechna I a Y se teď popletou a nikdi mě nechitíte!“
+            </div>
+            <div class="villain-avatar">
+                <img src="hrubka.jpg" alt="Černokněžník Hrubka" onerror="fixImage(this, 'hrubka', '🧙‍♂️')">
+            </div>
+            <div class="villain-tag">Černokněžník Hrubka</div>
+        </div>
+
+        <div class="story-pill">
+            <h1>🏰 Záhada ztraceného B-krystalu</h1>
+            <p>Černokněžník <strong>Hrubka</strong> ukradl z královské klenotnice Krystal správného pravopisu! Projdi všech 5 věží na mapě hradu, vyřeš hádanky s vyjmenovanými slovy po B a získej 5 číslic k otevření truhly.</p>
+            <button class="btn" onclick="showScreen('screen-map')">Otevřít mapu hradu ➔</button>
+        </div>
+    </div>
+
+    <!-- MAPA HRADU -->
+    <div class="screen" id="screen-map">
+        <div class="map-board">
+            <div class="map-header-pill">Vyber si věž nebo truhlu na mapě hradu</div>
+
+            <div class="map-pin" id="node-1" onclick="openRoom(1)">
+                <div class="pin-badge" id="badge-1">1. úkol</div>
+                <img src="icon_mirrors.png" alt="Zrcadla" class="pin-img" onerror="fixImage(this, 'icon_mirrors', '🪞')">
+                <div class="pin-title">Komnata zrcadel</div>
+            </div>
+
+            <div class="map-pin" id="node-2" onclick="openRoom(2)">
+                <div class="pin-badge" id="badge-2">2. úkol</div>
+                <img src="icon_box.png" alt="Skříňka" class="pin-img" onerror="fixImage(this, 'icon_box', '🧰')">
+                <div class="pin-title">Skříňka slov</div>
+            </div>
+
+            <div class="map-pin" id="node-3" onclick="openRoom(3)">
+                <div class="pin-badge" id="badge-3">3. úkol</div>
+                <img src="icon_library.png" alt="Knihovna" class="pin-img" onerror="fixImage(this, 'icon_library', '📚')">
+                <div class="pin-title">Bludiště v knihovně</div>
+            </div>
+
+            <div class="map-pin" id="node-4" onclick="openRoom(4)">
+                <div class="pin-badge" id="badge-4">4. úkol</div>
+                <img src="icon_lupa.png" alt="Lupa" class="pin-img" onerror="fixImage(this, 'icon_lupa', '🔍')">
+                <div class="pin-title">Detektivní lupa</div>
+            </div>
+
+            <div class="map-pin" id="node-5" onclick="openRoom(5)">
+                <div class="pin-badge" id="badge-5">5. úkol</div>
+                <img src="icon_scale.png" alt="Váha" class="pin-img" onerror="fixImage(this, 'icon_scale', '⚖️')">
+                <div class="pin-title">Kouzelná váha</div>
+            </div>
+
+            <div class="map-pin chest" id="node-chest" onclick="openChest()">
+                <div class="pin-badge">FINÁLE</div>
+                <img src="icon_crystal.png" alt="Krystal" class="pin-img" onerror="fixImage(this, 'icon_crystal', '💎')">
+                <div class="pin-title">Truhla s krystalem</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. STANOVIŠTĚ: KOMNATA ZRCADEL -->
+    <div class="screen" id="screen-room1">
+        <div class="floating-header">
+	    <h2>1. Komnata zrcadel (<span id="r1-progress">1</span>/10)</h2>
+            <p>Klikni na zrcadlo se slovem, které významem patří do věty.</p>
+        </div>
+
+        <div class="sentence-pill" id="r1-sentence">Načítám větu...</div>
+
+        <div class="mirrors-container">
+            <div class="mirror" id="mirror-left" onclick="checkMirror('left')">
+                <div class="mirror-word" id="word-left">být</div>
+                <div class="mirror-sub" id="sub-left">(existovat)</div>
+            </div>
+            <div class="mirror" id="mirror-right" onclick="checkMirror('right')">
+                <div class="mirror-word" id="word-right">bít</div>
+                <div class="mirror-sub" id="sub-right">(tlouct)</div>
+            </div>
+        </div>
+
+        <div class="floating-footer">
+            <span id="r1-feedback" style="font-weight:700; font-size:1.05rem;">Vyber správné zrcadlo!</span>
+            <button class="btn" id="btn-back-1" style="display:none; padding:8px 20px; font-size:1rem;" onclick="showScreen('screen-map')">Zpět na mapu ➔</button>
+        </div>
+    </div>
+
+    <!-- 2. STANOVIŠTĚ: SKŘÍŇKA S PŘÍBUZNÝMI SLOVY -->
+    <div class="screen" id="screen-room2">
+        <div class="floating-header">
+            <h2>2. Skříňka s příbuznými slovy</h2>
+            <p>Do truhličky patří jen <strong>4 slova příbuzná k vyjmenovaným slovům po B</strong> (kde doplníme tvrdé Y). Klikni na ně a ulož je do truhly!</p>
+        </div>
+
+        <div class="chest-showcase">
+            <div class="chest-top-row">
+                <img src="icon_box.png" alt="Truhla" style="width:44px; height:44px; border-radius:10px;" onerror="fixImage(this, 'icon_box', '🧰')">
+                <span>Truhlička na vyjmenovaná a příbuzná slova (<span id="r2-count">0</span> / 4):</span>
+            </div>
+            <div class="chest-collected-slots">
+                <div class="collected-slot" id="r2-slot-0">1. místo</div>
+                <div class="collected-slot" id="r2-slot-1">2. místo</div>
+                <div class="collected-slot" id="r2-slot-2">3. místo</div>
+                <div class="collected-slot" id="r2-slot-3">4. místo</div>
+            </div>
+        </div>
+
+        <div class="cards-area" id="r2-cards"></div>
+
+        <div class="floating-footer">
+            <span id="r2-feedback" style="font-weight:700; font-size:1.05rem;">Pozor na chytáky od slova BÍLÝ nebo BĚŽET!</span>
+            <button class="btn" id="btn-back-2" style="display:none; padding:8px 20px; font-size:1rem;" onclick="showScreen('screen-map')">Zpět na mapu ➔</button>
+        </div>
+    </div>
+
+    <!-- 3. STANOVIŠTĚ: BLUDIŠTĚ V KNIHOVNĚ (10 KROKŮ) -->
+    <div class="screen" id="screen-room3">
+        <div class="floating-header">
+            <h2>3. Bludiště v knihovně</h2>
+            <p>Doplň správné písmeno a doveď detektiva skrz <strong>10 kroků</strong> bludištěm. Chyba tě vrátí o krok zpět!</p>
+        </div>
+
+        <div class="maze-track" id="maze-track"></div>
+
+        <div class="maze-card">
+            <div class="maze-sentence" id="r3-sentence">Načítám...</div>
+            <div class="maze-options" id="r3-options"></div>
+        </div>
+
+        <div class="floating-footer">
+            <span id="r3-feedback" style="font-weight:700; font-size:1.05rem;">Zvol správné písmeno!</span>
+            <button class="btn" id="btn-back-3" style="display:none; padding:8px 20px; font-size:1rem;" onclick="showScreen('screen-map')">Zpět na mapu ➔</button>
+        </div>
+    </div>
+
+    <!-- 4. STANOVIŠTĚ: DETEKTIVNÍ LUPA -->
+    <div class="screen" id="screen-room4">
+        <div class="floating-header">
+            <h2>4. Detektivní lupa (Dopis <span id="r4-letter-num">1</span>)</h2>
+            <p>Skřítek Chybík udělal v dopise přesně <strong>4 pravopisné chyby</strong>. Kliknutím označ všechny 4 chybné výrazy a pak dej zkontrolovat!</p>
+        </div>
+
+        <div class="parchment-letter">
+            <div class="stars-bar" id="r4-stars">Označeno slov: 0 / 4</div>
+            <div class="letter-body" id="r4-text"></div>
+            <button class="btn" id="r4-check-btn" style="padding:10px 26px; font-size:1.05rem;" onclick="verifyR4()">🔍 Zkontrolovat označené chyby</button>
+        </div>
+
+        <div class="floating-footer">
+            <span id="r4-feedback" style="font-weight:700; font-size:1.05rem;">Nejprve označ 4 slova v textu a pak klikni na tlačítko kontroly.</span>
+            <button class="btn" id="btn-back-4" style="display:none; padding:8px 20px; font-size:1rem;" onclick="showScreen('screen-map')">Zpět na mapu ➔</button>
+        </div>
+    </div>
+
+    <!-- 5. STANOVIŠTĚ: KOUZELNÁ VÁHA -->
+    <div class="screen" id="screen-room5">
+        <div class="floating-header">
+            <h2>5. Kouzelná váha (<span id="r5-progress">1</span>/3)</h2>
+            <p>Na levé misce leží těžká hádanka. Vyber správné závaží, přesuň ho na pravou misku a vyvaž váhu!</p>
+        </div>
+
+        <div class="scale-arena">
+            <div class="scale-machine">
+                <div class="scale-pillar"></div>
+                <div class="scale-base"></div>
+                <div class="scale-pivot"></div>
+                <div class="scale-beam" id="scale-beam">
+                    <div class="scale-hanger left">
+                        <div class="scale-chains"></div>
+                        <div class="scale-pan-card" id="scale-left-text">Načítám hádanku...</div>
+                    </div>
+                    <div class="scale-hanger right">
+                        <div class="scale-chains"></div>
+                        <div class="scale-pan-card right-pan" id="scale-right-text">? Prázdná miska</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="riddle-options" id="r5-options"></div>
+        </div>
+
+        <div class="floating-footer">
+            <span id="r5-feedback" style="font-weight:700; font-size:1.05rem;">Vyber správné závaží pro vyvážení!</span>
+            <button class="btn" id="btn-back-5" style="display:none; padding:8px 20px; font-size:1rem;" onclick="showScreen('screen-map')">Zpět na mapu ➔</button>
+        </div>
+    </div>
+
+    <!-- FINÁLNÍ OBRAZOVKA: ZÁMEK TRUHLY A DIPLOM -->
+    <div class="screen" id="screen-chest">
+        <div class="lock-panel" id="lock-panel">
+            <img src="icon_crystal.png" alt="Krystal" style="width:120px; height:120px; border-radius:24px; margin-bottom:10px;" onerror="fixImage(this, 'icon_crystal', '💎')">
+            <h1 style="color:var(--gold); margin-top:0;">Truhla s B-krystalem</h1>
+            <p>Zadej 5 číslic, které jsi získal v komnatách hradu Pravopis:</p>
+            <div class="digit-inputs">
+                <input type="text" maxlength="1" class="digit-input" id="d1" oninput="moveNext(this, 'd2')">
+                <input type="text" maxlength="1" class="digit-input" id="d2" oninput="moveNext(this, 'd3')">
+                <input type="text" maxlength="1" class="digit-input" id="d3" oninput="moveNext(this, 'd4')">
+                <input type="text" maxlength="1" class="digit-input" id="d4" oninput="moveNext(this, 'd5')">
+                <input type="text" maxlength="1" class="digit-input" id="d5">
+            </div>
+            <div id="chest-feedback" style="font-weight:700; min-height:26px; margin-bottom:12px;"></div>
+            <button class="btn" onclick="checkFinalCode()">Odemknout truhlu 🔓</button>
+        </div>
+
+        <div class="diploma-box" id="diploma-box">
+            <div style="font-size: 3.5rem;">🏆💎🦉</div>
+            <h1>DIPLOM MISTRA PRAVOPISU</h1>
+            <p style="color:#334155; font-size:1.15rem;">Uděluje se úspěšnému detektivovi:</p>
+            <input type="text" class="name-input" placeholder="Sem napiš své jméno..." id="student-name">
+            <p style="color:#334155; font-size:1.1rem;">za záchranu <strong>Krystalu správného pravopisu</strong>, poražení černokněžníka Hrubky a perfektní znalost <strong>vyjmenovaných slov po B</strong>!</p>
+            <p style="color:#b45309; font-weight:800;">Moudrá sova Běla & Království Češtiny</p>
+            <div class="no-print" style="margin-top: 15px;">
+                <button class="btn" onclick="window.print()">🖨️ Vytisknout diplom</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODERNÍ SOVA BĚLA -->
+    <div class="owl-bubble" id="owl-bubble">
+        <strong style="color:#b45309;">🦉 Moudrá sova Běla radí:</strong><br>
+        <span id="owl-text">Ahoj detektive! Klikni na 'Otevřít mapu hradu' a vydej se po stopách černokněžníka Hrubky!</span>
+    </div>
+    <div class="owl-widget" onclick="toggleOwl()" title="Klikni pro nápovědu">
+        <div class="owl-avatar-frame">
+            <img src="sova.jpg" alt="Moudrá sova Běla" onerror="fixImage(this, 'sova', '🦉')">
+        </div>
+        <div class="owl-label">💡 Sova Běla</div>
+    </div>
+
+    <script>
+        /* Automatické zkoušení přípon obrázků */
+        function fixImage(imgElement, baseName, fallbackEmoji) {
+            const exts = ['.png', '.jpeg', '.JPG', '.PNG', '.JPEG'];
+            let step = parseInt(imgElement.dataset.step || "0", 10);
+            if (step < exts.length) {
+                imgElement.dataset.step = step + 1;
+                imgElement.src = baseName + exts[step];
+            } else {
+                imgElement.onerror = null;
+                const span = document.createElement('span');
+                span.innerText = fallbackEmoji || '✨';
+                if (imgElement.classList.contains('pin-img')) {
+                    span.style.fontSize = '3.2rem';
+                } else if (imgElement.closest('.villain-avatar') || imgElement.closest('.owl-avatar-frame')) {
+                    span.style.fontSize = '4.5rem';
+                } else {
+                    span.style.fontSize = '1.4rem';
+                }
+                imgElement.replaceWith(span);
+            }
+        }
+
+        /* Zhasnutí sovy při jakékoliv interakci s úkolem */
+        function hideOwl() {
+            const b = document.getElementById('owl-bubble');
+            if (b) b.style.display = 'none';
+        }
+
+        function toggleOwl() {
+            const b = document.getElementById('owl-bubble');
+            b.style.display = b.style.display === 'block' ? 'none' : 'block';
+        }
+
+        /* Umístění Sovy Běly mezi úvodní stránkou a hrou */
+        function updateOwlPlacement(screenId) {
+            const owlWidget = document.querySelector('.owl-widget');
+            const introScreen = document.getElementById('screen-intro');
+            if (screenId === 'screen-intro') {
+                document.body.classList.add('on-intro');
+                introScreen.appendChild(owlWidget);
+            } else {
+                document.body.classList.remove('on-intro');
+                document.body.appendChild(owlWidget);
+            }
+        }
+
+        /* Zvukové efekty */
+        let soundEnabled = true;
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').innerText = soundEnabled ? '🔊 Zvuk' : '🔇 Ztlumeno';
+        }
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.2);
+                }
+            } catch(e) {}
+        }
+
+        const state = {
+            done: { 1: false, 2: false, 3: false, 4: false, 5: false },
+            codes: { 1: '3', 2: '7', 3: '1', 4: '9', 5: '4' }
+        };
+
+        function unlockDigit(roomNum) {
+            state.done[roomNum] = true;
+            const digit = state.codes[roomNum];
+            const slot = document.getElementById('slot-' + roomNum);
+            slot.innerText = digit;
+            slot.classList.add('unlocked');
+            document.getElementById('node-' + roomNum).classList.add('done');
+            document.getElementById('badge-' + roomNum).innerText = '✓ Číslo ' + digit;
+            document.getElementById('btn-back-' + roomNum).style.display = 'inline-block';
+        }
+
+        function showScreen(screenId) {
+            hideOwl();
+            updateOwlPlacement(screenId);
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'screen-map') {
+                document.getElementById('owl-text').innerText = "Klikni na kteroukoliv věž na mapě. Až budeš mít všech 5 číslic v horním zápisníku, otevři truhlu uprostřed!";
+            } else if (screenId === 'screen-intro') {
+                document.getElementById('owl-text').innerText = "Ahoj detektive! Klikni na 'Otevřít mapu hradu' a vydej se po stopách černokněžníka Hrubky!";
+            }
+        }
+
+        function openRoom(num) {
+            showScreen('screen-room' + num);
+            if (num === 1 && !state.done[1]) loadR1();
+            if (num === 2 && !state.done[2]) initR2();
+            if (num === 3 && !state.done[3]) renderR3();
+            if (num === 4 && !state.done[4]) initR4();
+            if (num === 5 && !state.done[5]) loadR5();
+        }
+
+        function openChest() {
+            showScreen('screen-chest');
+            document.getElementById('owl-text').innerText = "Opiš 5 čísel ze svého horního zápisníku do okének zámku!";
+        }
+
+        function moveNext(el, nextId) {
+            hideOwl();
+            if (el.value.length === 1 && nextId) {
+                document.getElementById(nextId).focus();
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#fbbf24', '#38bdf8', '#34d399', '#f87171', '#a78bfa'];
+            for (let i = 0; i < 65; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        /* ================= 1. KOMNATA ZRCADEL ================= */
+       const r1Data = [
+            { s: "V neděli chceme všichni _______ doma a hrát hry.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(tlouct)"], c: "left", h: "Nikdo nikoho netluče! Chceme se doma nacházet – to je vyjmenované slovo BÝT." },
+            { s: "Musím si _______ vybitý mobil, abych mohl zavolat.", l: ["DOBÝT", "(získat hrad)"], r: ["DOBÍT", "(doplnit energii)"], c: "right", h: "Doplňujeme energii do baterky, neobsazujeme hrad. Píšeme měkké I (dobít)." },
+            { s: "Kuba se snažil _______ úkol co nejrychleji a udělal chyby.", l: ["ODBÍT", "(zazvonit – hodiny)"], r: ["ODBÝT", "(udělat nedbale)"], c: "right", h: "Odfláknout práci je příbuzné ke slovu BÝT (odbýt)." },
+            { s: "Na zahradě rostlo jen vysoké _______ a plevel.", l: ["BÝLÍ", "(plevel, rostliny)"], r: ["BÍLÝ", "(barva jako sníh)"], c: "left", h: "Býlí je plevel a souvisí se slovem bylina (tvrdé Y)." },
+            { s: "Starý kovář musel silně _______ kladivem do rozžhaveného železa.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(tlouct, udeřit)"], c: "right", h: "Kovář tluče kladivem do kovadliny – píšeme měkké I (bít)." },
+            { s: "Babička si upekla k snídani křupavý _______ rohlík.", l: ["BÝLÍ", "(plevel)"], r: ["BÍLÝ", "(světlá barva)"], c: "right", h: "Rohlík má světlou barvu – píšeme dlouhé měkké Í (bílý)." },
+            { s: "Stateční rytíři dokázali po dlouhém boji _______ nepřátelský hrad.", l: ["DOBÝT", "(získat, obsadit)"], r: ["DOBÍT", "(doplnit baterii)"], c: "left", h: "Získat hrad je příbuzné ke slovu BÝT – píšeme tvrdé Ý (dobýt)." },
+            { s: "Věžní hodiny na náměstí právě začaly _______ poledne.", l: ["ODBÝT", "(odfláknout)"], r: ["ODBÍT", "(zazvonit, odzvonit)"], c: "right", h: "Hodiny odbíjejí čas (tlouct) – píšeme měkké Í (odbít)." },
+            { s: "V létě chtěl malý Honzík _______ slavným cestovatelem.", l: ["BÝT", "(stát se někým)"], r: ["BÍT", "(tlouct)"], c: "left", h: "Stát se cestovatelem souvisí se slovem BÝT – píšeme tvrdé Ý." },
+            { s: "Když se na obloze blýská, hrom začne hlasitě _______.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(hřmít, tlouct)"], c: "right", h: "Hrom tluče a duní – píšeme měkké I (bít)." }
+        ];
+        let r1Idx = 0;
+
+        function loadR1() {
+            const q = r1Data[r1Idx];
+            document.getElementById('r1-progress').innerText = r1Idx + 1;
+            document.getElementById('r1-sentence').innerText = q.s;
+            document.getElementById('word-left').innerText = q.l[0];
+            document.getElementById('sub-left').innerText = q.l[1];
+            document.getElementById('word-right').innerText = q.r[0];
+            document.getElementById('sub-right').innerText = q.r[1];
+            document.getElementById('owl-text').innerText = q.h;
+            document.getElementById('mirror-left').className = 'mirror';
+            document.getElementById('mirror-right').className = 'mirror';
+        }
+
+        function checkMirror(side) {
+            hideOwl();
+            if (state.done[1]) return;
+            const q = r1Data[r1Idx];
+            const fb = document.getElementById('r1-feedback');
+            const m = document.getElementById('mirror-' + side);
+
+            if (side === q.c) {
+                playSound('success');
+                m.classList.add('correct');
+                fb.innerHTML = "<span style='color:#34d399'>✨ Správně!</span>";
+                setTimeout(() => {
+                    r1Idx++;
+                    if (r1Idx < r1Data.length) loadR1();
+                    else {
+                        fb.innerHTML = "<span style='color:#fde047'>🎉 Získal jsi první číslici: 3</span>";
+                        unlockDigit(1);
+                    }
+                }, 800);
+            } else {
+                playSound('error');
+                m.classList.add('shake');
+                fb.innerHTML = "<span style='color:#f87171'>❌ Tohle zrcadlo se zamlžilo, zkus druhé!</span>";
+                setTimeout(() => m.classList.remove('shake'), 400);
+            }
+        }
+
+        /* ================= 2. SKŘÍŇKA S PŘÍBUZNÝMI SLOVY (DOPLŇOVAČKA DO TRUHLY) ================= */
+        const r2Words = [
+            { mask: "b_lina", full: "bylina", ok: true, reason: "vyjmenované slovo BYLINA" },
+            { mask: "b_lý", full: "bílý", ok: false, reason: "barva BÍLÝ (píše se měkké Í)" },
+            { mask: "b_ložravec", full: "býložravec", ok: true, reason: "příbuzné ke slovu BÝLÍ" },
+            { mask: "b_lkovina", full: "bílkovina", ok: false, reason: "příbuzné ke slovu BÍLÝ (bílek)" },
+            { mask: "b_dliště", full: "bydliště", ok: true, reason: "příbuzné ke slovu BYDLIT" },
+            { mask: "b_da", full: "bída", ok: false, reason: "slovo BÍDA nepatří mezi vyjmenovaná (měkké Í)" },
+            { mask: "kob_la", full: "kobyla", ok: true, reason: "vyjmenované slovo KOBYLA" },
+            { mask: "b_loba", full: "běloba", ok: false, reason: "příbuzné ke slovu BÍLÝ" }
+        ];
+        let r2Collected = 0;
+
+        function initR2() {
+            const area = document.getElementById('r2-cards');
+            area.innerHTML = '';
+            r2Collected = 0;
+            document.getElementById('r2-count').innerText = '0';
+            for (let i = 0; i < 4; i++) {
+                const slot = document.getElementById('r2-slot-' + i);
+                slot.className = 'collected-slot';
+                slot.innerText = (i + 1) + '. místo';
+            }
+            document.getElementById('owl-text').innerText = "Zkus si v duchu doplnit I/Í nebo Y/Ý. Do truhly patří jen ta slova, do kterých patří tvrdé Y (bylina, býložravec, bydliště, kobyla).";
+            
+            r2Words.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'word-card';
+                div.innerText = item.mask;
+                div.onclick = () => {
+                    hideOwl();
+                    if (state.done[2] || div.classList.contains('collected')) return;
+                    if (item.ok) {
+                        playSound('success');
+                        div.innerText = item.full;
+                        div.classList.add('collected');
+                        
+                        const slot = document.getElementById('r2-slot-' + r2Collected);
+                        slot.innerText = '✨ ' + item.full;
+                        slot.classList.add('filled');
+                        
+                        r2Collected++;
+                        document.getElementById('r2-count').innerText = r2Collected;
+                        document.getElementById('r2-feedback').innerHTML = "<span style='color:#34d399'>✨ Uloženo v truhle: <strong>" + item.full + "</strong> (" + item.reason + ")</span>";
+                        if (r2Collected === 4) {
+                            document.getElementById('r2-feedback').innerHTML = "<span style='color:#fde047'>🎉 Truhlička je plná! Získal jsi číslici: 7</span>";
+                            unlockDigit(2);
+                        }
+                    } else {
+                        playSound('error');
+                        div.classList.add('shake');
+                        document.getElementById('r2-feedback').innerHTML = "<span style='color:#f87171'>❌ To do truhly nepatří! Je to " + item.reason + ".</span>";
+                        setTimeout(() => div.classList.remove('shake'), 400);
+                    }
+                };
+                area.appendChild(div);
+            });
+        }
+
+        /* ================= 3. BLUDIŠTĚ V KNIHOVNĚ (10 KROKŮ, KRÁTKÉ I DLOUHÉ) ================= */
+        const r3Steps = [
+            { s: "Na starém ná<span style='color:#fbbf24'>b_t</span>ku seděl moudrý kocour.", opts: ["y", "i"], c: "y", h: "Nábytek je příbuzný ke slovu BÝT / BYDLIT – krátké tvrdé Y." },
+            { s: "Na louce se pásl silný strakatý <span style='color:#fbbf24'>b_k</span>.", opts: ["ý", "í"], c: "ý", h: "Býk má dlouhou samohlásku – píšeme dlouhé tvrdé Ý." },
+            { s: "Na sněhu byly vidět stopy po <span style='color:#fbbf24'>b_l</span>ém zajíci.", opts: ["í", "ý"], c: "í", h: "Bílý označuje barvu – píšeme dlouhé měkké Í." },
+            { s: "V celé <span style='color:#fbbf24'>b_t</span>ovce krásně voněl čerstvý koláč.", opts: ["y", "i"], c: "y", h: "Bytovka souvisí se slovem BYT – krátké tvrdé Y." },
+            { s: "Maminka uvařila zdravý <span style='color:#fbbf24'>b_l</span>inný čaj.", opts: ["y", "i"], c: "y", h: "Bylinný pochází od vyjmenovaného slova BYLINA – krátké Y." },
+            { s: "Naše hnědá ko<span style='color:#fbbf24'>b_l</span>a se napila z potoka.", opts: ["y", "i"], c: "y", h: "Kobyla je vyjmenované slovo po B – krátké tvrdé Y." },
+            { s: "Rytíři dokázali po dlouhém boji do<span style='color:#fbbf24'>b_t</span> hrad.", opts: ["ý", "í"], c: "ý", h: "Dobýt hrad (získat) souvisí se slovem BÝT – dlouhé Ý." },
+            { s: "Hodiny na věži právě začaly od<span style='color:#fbbf24'>b_t</span> poledne.", opts: ["í", "ý"], c: "í", h: "Hodiny odbíjejí (tlouct) – píšeme dlouhé měkké Í." },
+            { s: "Zámecký pán měl velmi vzácný pří<span style='color:#fbbf24'>b_t</span>ek.", opts: ["y", "i"], c: "y", h: "Příbytek souvisí se slovem BYDLIT – krátké tvrdé Y." },
+            { s: "Dědeček pokosil na okraji pole vysoké <span style='color:#fbbf24'>b_l</span>í.", opts: ["ý", "í"], c: "ý", h: "Býlí je plevel (od slova bylina) – dlouhé tvrdé Ý." }
+        ];
+        let r3Pos = 0;
+
+        function renderR3() {
+            const track = document.getElementById('maze-track');
+            track.innerHTML = '';
+            for (let i = 0; i < r3Steps.length; i++) {
+                const step = document.createElement('div');
+                step.className = 'maze-step' + (i < r3Pos ? ' passed' : (i === r3Pos ? ' active' : ''));
+                step.innerText = i === r3Pos ? '🕵️' : (i + 1);
+                track.appendChild(step);
+            }
+
+            if (r3Pos >= r3Steps.length) {
+                document.getElementById('r3-sentence').innerHTML = "🎉 Prošel jsi všech 10 kroků bludištěm!";
+                document.getElementById('r3-options').innerHTML = "";
+                document.getElementById('r3-feedback').innerHTML = "<span style='color:#fde047'>🎉 Na konci bludiště jsi našel číslici: 1</span>";
+                unlockDigit(3);
+                return;
+            }
+
+            const q = r3Steps[r3Pos];
+            document.getElementById('r3-sentence').innerHTML = q.s;
+            document.getElementById('owl-text').innerText = q.h;
+            const optsDiv = document.getElementById('r3-options');
+            optsDiv.innerHTML = '';
+            q.opts.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'letter-btn';
+                btn.innerText = letter.toUpperCase();
+                btn.onclick = () => {
+                    hideOwl();
+                    if (letter === q.c) {
+                        playSound('success');
+                        r3Pos++;
+                        document.getElementById('r3-feedback').innerHTML = "<span style='color:#34d399'>✨ Správně! Postupuješ o krok dál (" + r3Pos + "/10).</span>";
+                        renderR3();
+                    } else {
+                        playSound('error');
+                        if (r3Pos > 0) r3Pos--;
+                        document.getElementById('r3-feedback').innerHTML = "<span style='color:#f87171'>❌ Slepá ulička! Vracíš se o krok zpět.</span>";
+                        renderR3();
+                    }
+                };
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        /* ================= 4. DETEKTIVNÍ LUPA (3 RŮZNÉ DOPISY + KONTROLA NA KONCI) ================= */
+        const r4Letters = [
+            {
+                hint: "Hledej 4 chyby u slov příbuzných ke slovům BÝT, BYDLIT, BÝK a BYLINA.",
+                words: [
+                    { t: "Milí", err: false }, { t: "detektivové,", err: false },
+                    { t: "přebívám", err: true, fix: "přebývám" },
+                    { t: "teď", err: false }, { t: "v", err: false }, { t: "novém", err: false },
+                    { t: "bitě.", err: true, fix: "bytě." },
+                    { t: "Mám", err: false }, { t: "tu", err: false }, { t: "bílého", err: false },
+                    { t: "bíka", err: true, fix: "býka" },
+                    { t: "a", err: false }, { t: "na", err: false }, { t: "zahradě", err: false },
+                    { t: "sbírám", err: false }, { t: "léčivé", err: false },
+                    { t: "biliny.", err: true, fix: "byliny." },
+                    { t: "Váš", err: false }, { t: "skřítek", err: false }, { t: "Chybík", err: false }
+                ]
+            },
+            {
+                hint: "Pozor na slova od BYDLIT, KOBYLA, OBYČEJNÝ a NÁBYTEK!",
+                words: [
+                    { t: "V", err: false }, { t: "našem", err: false },
+                    { t: "obydlí", err: false }, { t: "máme", err: false }, { t: "starý", err: false },
+                    { t: "nábitek,", err: true, fix: "nábytek," },
+                    { t: "ale", err: false }, { t: "je", err: false }, { t: "to", err: false },
+                    { t: "običejná", err: true, fix: "obyčejná" },
+                    { t: "chalupa.", err: false }, { t: "Ve", err: false }, { t: "stáji", err: false },
+                    { t: "řehtá", err: false }, { t: "mladá", err: false },
+                    { t: "kobila", err: true, fix: "kobyla" },
+                    { t: "a", err: false }, { t: "na", err: false }, { t: "lukách", err: false },
+                    { t: "roste", err: false }, { t: "husté", err: false },
+                    { t: "bílí.", err: true, fix: "býlí." }
+                ]
+            },
+            {
+                hint: "Zkontroluj slova ZBYTEČNĚ, DOBÝT, BYSTRÝ a ZBYTKY!",
+                words: [
+                    { t: "Náš", err: false },
+                    { t: "bistrý", err: true, fix: "bystrý" },
+                    { t: "pes", err: false }, { t: "hlídá", err: false }, { t: "hrad,", err: false },
+                    { t: "aby", err: false }, { t: "ho", err: false }, { t: "nikdo", err: false },
+                    { t: "nemohl", err: false },
+                    { t: "dobít.", err: true, fix: "dobýt." },
+                    { t: "V", err: false }, { t: "kuchyni", err: false }, { t: "nenecháváme", err: false },
+                    { t: "zbitečně", err: true, fix: "zbytečně" },
+                    { t: "žádné", err: false },
+                    { t: "zbitky", err: true, fix: "zbytky" },
+                    { t: "jídla", err: false }, { t: "na", err: false }, { t: "stole.", err: false }
+                ]
+            }
+        ];
+
+        let r4CurrentLetter = 0;
+        let r4SelectedIndices = new Set();
+
+        function initR4() {
+            r4SelectedIndices.clear();
+            const letter = r4Letters[r4CurrentLetter];
+            document.getElementById('r4-letter-num').innerText = (r4CurrentLetter + 1) + " / 3";
+            document.getElementById('r4-stars').innerText = "Označeno slov: 0 / 4";
+            document.getElementById('owl-text').innerText = letter.hint;
+            document.getElementById('r4-check-btn').style.display = 'inline-block';
+
+            const container = document.getElementById('r4-text');
+            container.innerHTML = '';
+
+            letter.words.forEach((item, idx) => {
+                const span = document.createElement('span');
+                span.className = 'clickable-word';
+                span.innerText = item.t + ' ';
+                span.onclick = () => {
+                    hideOwl();
+                    if (state.done[4]) return;
+                    if (r4SelectedIndices.has(idx)) {
+                        r4SelectedIndices.delete(idx);
+                        span.classList.remove('selected');
+                    } else {
+                        if (r4SelectedIndices.size >= 4) {
+                            document.getElementById('r4-feedback').innerHTML = "<span style='color:#fbbf24'>⚠️ Už máš označená 4 slova! Klikni na 'Zkontrolovat' nebo některé slovo odznač.</span>";
+                            return;
+                        }
+                        r4SelectedIndices.add(idx);
+                        span.classList.add('selected');
+                    }
+                    document.getElementById('r4-stars').innerText = "Označeno slov: " + r4SelectedIndices.size + " / 4";
+                };
+                container.appendChild(span);
+            });
+        }
+
+        function verifyR4() {
+            hideOwl();
+            if (state.done[4]) return;
+            const fb = document.getElementById('r4-feedback');
+
+            if (r4SelectedIndices.size < 4) {
+                playSound('error');
+                fb.innerHTML = "<span style='color:#f87171'>⚠️ Musíš označit přesně 4 slova! Zatím jich máš " + r4SelectedIndices.size + ".</span>";
+                return;
+            }
+
+            const letter = r4Letters[r4CurrentLetter];
+            const spans = document.querySelectorAll('#r4-text .clickable-word');
+            let allCorrect = true;
+
+            r4SelectedIndices.forEach(idx => {
+                if (!letter.words[idx].err) {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                playSound('success');
+                r4SelectedIndices.forEach(idx => {
+                    spans[idx].classList.remove('selected');
+                    spans[idx].classList.add('fixed');
+                    spans[idx].innerText = letter.words[idx].fix + ' ';
+                });
+                document.getElementById('r4-check-btn').style.display = 'none';
+                fb.innerHTML = "<span style='color:#fde047'>🎉 Výborně! Všechny 4 chyby odhaleny na první pokus! Získal jsi číslici: 9</span>";
+                unlockDigit(4);
+            } else {
+                playSound('error');
+                r4SelectedIndices.forEach(idx => {
+                    spans[idx].classList.remove('selected');
+                    spans[idx].classList.add('wrong-final');
+                });
+                fb.innerHTML = "<span style='color:#f87171'>❌ Některé slovo bylo správně nebo jsi chybu přehlédl! Začínáš znovu s novým dopisem...</span>";
+                setTimeout(() => {
+                    r4CurrentLetter = (r4CurrentLetter + 1) % r4Letters.length;
+                    initR4();
+                    fb.innerHTML = "Zkus pozorně přečíst tento dopis a označ všechny 4 chyby!";
+                }, 1700);
+            }
+        }
+
+        /* ================= 5. KOUZELNÁ VÁHA (NAKLÁNĚNÍ A PŘESUN ZÁVAŽÍ) ================= */
+        const r5Riddles = [
+            { q: "Zvíře, které se živí pouze rostlinami:", opts: ["býložravec", "bíložravec", "masožravec"], c: 0, h: "Žere býlí a byliny – píšeme tvrdé Y (býložravec)." },
+            { q: "Místo, kde člověk trvale žije:", opts: ["bidliště", "bydliště", "bělidlo"], c: 1, h: "Souvisí se slovem BYDLIT – píšeme tvrdé Y (bydliště)." },
+            { q: "Nepotřebný plevel na zahradě:", opts: ["bílí", "býlí", "běloba"], c: 1, h: "Souvisí se slovem BYLINA – píšeme tvrdé Y (býlí)." }
+        ];
+        let r5Idx = 0;
+        let r5Locked = false;
+
+        function loadR5() {
+            r5Locked = false;
+            const q = r5Riddles[r5Idx];
+            document.getElementById('r5-progress').innerText = r5Idx + 1;
+            document.getElementById('owl-text').innerText = q.h;
+
+            const beam = document.getElementById('scale-beam');
+            beam.classList.remove('balanced');
+
+            document.getElementById('scale-left-text').innerText = q.q;
+            const rightPan = document.getElementById('scale-right-text');
+            rightPan.className = 'scale-pan-card right-pan';
+            rightPan.innerText = '? Prázdná miska';
+
+            const optsDiv = document.getElementById('r5-options');
+            optsDiv.innerHTML = '';
+            q.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'riddle-btn';
+                btn.innerText = "⚖️ " + opt;
+                btn.onclick = () => {
+                    hideOwl();
+                    if (state.done[5] || r5Locked) return;
+                    if (i === q.c) {
+                        r5Locked = true;
+                        playSound('success');
+                        rightPan.innerText = "⚖️ " + opt;
+                        rightPan.classList.add('weighted');
+                        beam.classList.add('balanced');
+
+                        document.getElementById('r5-feedback').innerHTML = "<span style='color:#34d399'>✨ Závaží '" + opt + "' vyrovnalo kouzelnou váhu!</span>";
+
+                        setTimeout(() => {
+                            r5Idx++;
+                            if (r5Idx < r5Riddles.length) {
+                                loadR5();
+                            } else {
+                                document.getElementById('scale-left-text').innerText = "✨ Vše vyváženo!";
+                                document.getElementById('r5-options').innerHTML = "";
+                                document.getElementById('r5-feedback').innerHTML = "<span style='color:#fde047'>🎉 Získal jsi poslední číslici: 4</span>";
+                                unlockDigit(5);
+                            }
+                        }, 1300);
+                    } else {
+                        playSound('error');
+                        document.getElementById('r5-feedback').innerHTML = "<span style='color:#f87171'>❌ Závaží '" + opt + "' váhu nevyrovnalo, zkus jiné!</span>";
+                    }
+                };
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        /* ================= FINÁLNÍ ZÁMEK ================= */
+        function checkFinalCode() {
+            hideOwl();
+            const code = ['d1','d2','d3','d4','d5'].map(id => document.getElementById(id).value.trim()).join('');
+            const fb = document.getElementById('chest-feedback');
+            if (code === '37194') {
+                playSound('success');
+                launchConfetti();
+                document.getElementById('lock-panel').style.display = 'none';
+                document.getElementById('diploma-box').style.display = 'block';
+                document.getElementById('owl-text').innerText = "Hurá! Krystal je zachráněn! Napiš si své jméno do diplomu a můžeš si ho vytisknout!";
+            } else {
+                playSound('error');
+                fb.innerHTML = "<span style='color:#f87171'>❌ Zámek cvakl, ale neotevřel se. Zkontroluj čísla v horním zápisníku!</span>";
+            }
+        }
+
+        /* Inicializace umístění Sovy Běly po načtení stránky */
+        updateOwlPlacement('screen-intro');
+    </script>
+</body>
+</html>
