@@ -1958,9 +1958,9 @@
   <div class="auth-card">
     <h2>🦉 Vstup do hry</h2>
     <p>Zadej své jméno a kód třídy od paní učitelky.</p>
-    <input type="text" id="student-name" class="auth-input" placeholder="Tvé jméno (např. Jan Novák)" autocomplete="off">
-    <input type="text" id="class-code" class="auth-input" placeholder="Kód třídy (pro zkoušku napiš DEMO)" style="text-transform:uppercase;" autocomplete="off">
-    <button id="start-auth-btn" class="auth-btn" onclick="verifyAndStart()">Odemknout hru</button>
+    <input type="text" id="auth-student-name" class="auth-input" placeholder="Tvé jméno (např. Jan Novák)" autocomplete="off">
+    <input type="text" id="auth-class-code" class="auth-input" placeholder="Kód třídy (pro zkoušku napiš DEMO)" style="text-transform:uppercase;" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAndStart()">
+    <button type="button" id="auth-start-btn" class="auth-btn" onclick="verifyAndStart()">Odemknout hru</button>
     <div id="auth-error"></div>
   </div>
 </div>
@@ -1970,10 +1970,10 @@
   window.gameSession = { name: "", code: "", startTime: 0, errors: [0, 0, 0, 0, 0], sent: false };
 
   async function verifyAndStart() {
-    const nameInput = document.getElementById("student-name").value.trim();
-    const codeInput = document.getElementById("class-code").value.trim().toUpperCase();
+    const nameInput = document.getElementById("auth-student-name").value.trim();
+    const codeInput = document.getElementById("auth-class-code").value.trim().toUpperCase();
     const errBox = document.getElementById("auth-error");
-    const btn = document.getElementById("start-auth-btn");
+    const btn = document.getElementById("auth-start-btn");
 
     if (!nameInput || !codeInput) {
       errBox.textContent = "Vyplň prosím své jméno i kód třídy.";
