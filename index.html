@@ -1927,13 +1927,13 @@
             }
         }
 
-        // Automatické započítání každé chyby podle aktivní komnaty
+     // Automatické započítání každé chyby podle právě viditelné komnaty
         const _origPlaySound = playSound;
         playSound = function(type) {
             if (type === 'error' && window.gameSession) {
                 for (let r = 1; r <= 5; r++) {
-                    const scr = document.getElementById('screen-r' + r);
-                    if (scr && scr.classList.contains('active')) {
+                    const fbEl = document.getElementById('r' + r + '-feedback');
+                    if (fbEl && fbEl.offsetParent !== null) {
                         window.gameSession.errors[r - 1]++;
                         break;
                     }
