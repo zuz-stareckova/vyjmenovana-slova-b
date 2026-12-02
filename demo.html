@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKÁZKA ZDARMA: Záhada ztraceného B-krystalu</title>
+    <style>
+        :root {
+            --gold: #fbbf24;
+            --gold-dark: #d97706;
+            --bg-dark: #0f172a;
+            --shadow-soft: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            margin: 0;
+            background: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* HORNÍ LIŠTA */
+        .top-bar {
+            height: 58px;
+            background: rgba(15, 23, 42, 0.94);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .demo-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            font-weight: 900;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-btns { display: flex; gap: 10px; }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-btn:hover { background: rgba(251, 191, 36, 0.25); border-color: var(--gold); }
+
+        .btn {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #0f172a;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 12px 30px rgba(245, 158, 11, 0.65); }
+
+        .screen {
+            display: none;
+            min-height: calc(100vh - 58px);
+            background-size: cover;
+            background-position: center;
+            padding: 24px;
+        }
+        .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* ÚVODNÍ OBRAZOVKA */
+        #screen-intro {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.4), rgba(9, 13, 22, 0.5)), url('hrad.jpeg'), url('hrad.jpg'), radial-gradient(circle, #1e3a8a, #0f172a);
+        }
+        #screen-intro.active {
+            display: grid;
+            grid-template-columns: 1fr minmax(320px, 640px) 1fr;
+            gap: 28px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .villain-box { grid-column: 1; justify-self: end; display: flex; flex-direction: column; align-items: center; width: 240px; }
+        .villain-bubble {
+            background: rgba(255, 255, 255, 0.96); color: #1e293b; border-radius: 22px;
+            padding: 13px 16px; font-size: 0.92rem; font-weight: 700; line-height: 1.4;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45); margin-bottom: 14px; text-align: center;
+        }
+        .villain-avatar {
+            width: 150px; height: 150px; border-radius: 28px; border: 3px solid rgba(248, 113, 113, 0.8);
+            background: #1e293b; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        }
+        .villain-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .villain-tag {
+            background: rgba(239, 68, 68, 0.94); color: #fff; font-size: 0.82rem; font-weight: 800;
+            padding: 4px 14px; border-radius: 50px; margin-top: -12px; z-index: 2;
+        }
+
+        .story-pill {
+            grid-column: 2; background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 32px; padding: 34px 38px;
+            text-align: center; box-shadow: var(--shadow-soft);
+        }
+        .story-pill h1 { color: var(--gold); margin: 0 0 14px 0; font-size: 1.9rem; }
+        .story-pill p { font-size: 1.1rem; line-height: 1.6; color: #e2e8f0; margin-bottom: 24px; }
+
+        /* MAPA UKÁZKY */
+        #screen-map {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.45), rgba(9, 13, 22, 0.55)), url('mapa.jpeg'), url('mapa.jpg'), radial-gradient(circle, #1e3a8a, #0f172a);
+            gap: 20px;
+        }
+        .map-grid {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 900px;
+        }
+        .map-card {
+            background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(251, 191, 36, 0.5);
+            border-radius: 22px; padding: 20px; width: 240px; text-align: center; cursor: pointer;
+            transition: 0.25s; box-shadow: var(--shadow-soft);
+        }
+        .map-card:hover { transform: translateY(-5px); border-color: var(--gold); }
+        .map-card.locked {
+            opacity: 0.65; border-color: rgba(148, 163, 184, 0.35); cursor: not-allowed;
+        }
+        .map-card.locked:hover { transform: none; }
+
+        /* 1. KOMNATA ZRCADEL */
+        #screen-room1 {
+            background-image: linear-gradient(rgba(9, 13, 22, 0.45), rgba(9, 13, 22, 0.55)), url('komnata1.jpeg'), url('komnata1.jpg'), radial-gradient(circle, #1e3a8a, #0f172a);
+            gap: 22px;
+        }
+        .floating-header, .floating-footer {
+            background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 24px;
+            padding: 16px 28px; max-width: 780px; width: 100%; text-align: center;
+        }
+        .floating-header h2 { margin: 0 0 8px 0; color: var(--gold); }
+        .sentence-box { font-size: 1.45rem; font-weight: 800; color: #fff; margin-top: 8px; }
+
+        .mirrors-row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+        .mirror {
+            width: 220px; height: 240px; border-radius: 110px 110px 24px 24px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), rgba(56, 189, 248, 0.22));
+            border: 6px solid #fbbf24; box-shadow: 0 15px 35px rgba(0,0,0,0.6), inset 0 0 30px rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: 0.25s; font-size: 1.9rem; font-weight: 900; color: #fff;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.7);
+        }
+        .mirror:hover { transform: scale(1.06); box-shadow: 0 0 35px rgba(251, 191, 36, 0.8); }
+        .mirror.correct { border-color: #34d399; background: rgba(16, 185, 129, 0.45); }
+        .mirror.shake { animation: shake 0.4s; border-color: #f87171; }
+
+        /* SOVA BĚLA */
+        .owl-widget {
+            position: fixed; bottom: 18px; right: 22px; display: flex; flex-direction: column;
+            align-items: flex-end; z-index: 400; max-width: 280px;
+        }
+        .owl-bubble {
+            background: #fff; color: #1e293b; padding: 14px 16px; border-radius: 20px;
+            font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5); display: none;
+        }
+        .owl-avatar {
+            width: 82px; height: 82px; border-radius: 50%; border: 3px solid var(--gold);
+            overflow: hidden; cursor: pointer; background: #1e293b; display: flex;
+            align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+        .owl-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ZÁVĚREČNÁ PRODEJNÍ OBRAZOVKA UKÁZKY */
+        .promo-card {
+            background: rgba(15, 23, 42, 0.94); border: 2px solid var(--gold);
+            border-radius: 30px; padding: 36px; max-width: 680px; text-align: center;
+            box-shadow: var(--shadow-soft);
+        }
+        .promo-card h2 { color: var(--gold); font-size: 1.9rem; margin-top: 0; }
+        .promo-list { text-align: left; display: inline-block; margin: 16px 0 26px; line-height: 1.8; font-size: 1.05rem; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        @media (max-width: 900px) {
+            #screen-intro.active { grid-template-columns: 1fr; }
+            .villain-box { grid-column: 1; justify-self: center; }
+            .story-pill { grid-column: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <span class="demo-badge">🎁 UKÁZKOVÁ VERZE ZDARMA (1 / 5 komnat)</span>
+        <div class="nav-btns">
+            <button class="nav-btn" onclick="showScreen('screen-intro')">🏠 Úvod</button>
+            <button class="nav-btn" onclick="showScreen('screen-map')">🗺️ Mapa hradu</button>
+        </div>
+    </div>
+
+    <!-- 0. ÚVOD -->
+    <div class="screen active" id="screen-intro">
+        <div class="villain-box">
+            <div class="villain-bubble">
+                „Hahaha! Váš vzácný kristál jsem zamkl do truhly na pět čísel! Všechna I a Y se teď popletou!“
+            </div>
+            <div class="villain-avatar">
+                <img src="hrubka.jpeg" alt="Černokněžník Hrubka" onerror="this.onerror=null; this.src='hrubka.JPEG';">
+            </div>
+            <div class="villain-tag">Černokněžník Hrubka</div>
+        </div>
+
+        <div class="story-pill">
+            <h1>🏰 Záhada ztraceného B-krystalu</h1>
+            <p>Vyzkoušejte si zdarma <strong>1. komnatu</strong> naší únikové hry na vyjmenovaná slova po B pro 3. třídu. Pokud si nebudete vědět rady, klikněte vpravo dole na <strong>Sovu Bělu</strong> – poradí vám!</p>
+            <button class="btn" onclick="showScreen('screen-map')">Vyzkoušet ukázku hry ➔</button>
+        </div>
+    </div>
+
+    <!-- MAPA HRADU -->
+    <div class="screen" id="screen-map">
+        <div class="floating-header">
+            <h2>🗺️ Mapa hradu Pravopis (Ukázka)</h2>
+            <p>V ukázkové verzi je otevřená <strong>1. Komnata zrcadel</strong>. Zbylé 4 komnaty jsou součástí plného balíčku.</p>
+        </div>
+        <div class="map-grid">
+            <div class="map-card" onclick="openRoom1()">
+                <div style="font-size:2.4rem;">🪞</div>
+                <h3 style="color:var(--gold); margin:8px 0;">1. Komnata zrcadel</h3>
+                <p style="font-size:0.9rem; color:#cbd5e1;">Rozlišování významů (být/bít, dobýt/dobít…)</p>
+                <span style="color:#34d399; font-weight:800;">▶ OTEVŘENO V UKÁZCE</span>
+            </div>
+            <div class="map-card locked" onclick="alert('Tato komnata je dostupná v plné verzi hry!')">
+                <div style="font-size:2.4rem;">🧰</div>
+                <h3 style="margin:8px 0;">2. Příbuzná slova</h3>
+                <p style="font-size:0.9rem; color:#94a3b8;">5 truhliček na třídění příbuzných slov</p>
+                <span>🔒 Plná verze</span>
+            </div>
+            <div class="map-card locked" onclick="alert('Tato komnata je dostupná v plné verzi hry!')">
+                <div style="font-size:2.4rem;">📚</div>
+                <h3 style="margin:8px 0;">3. Bludiště v knihovně</h3>
+                <p style="font-size:0.9rem; color:#94a3b8;">10 kroků bludištěm s doplňováním i/í – y/ý</p>
+                <span>🔒 Plná verze</span>
+            </div>
+            <div class="map-card locked" onclick="alert('Tato komnata je dostupná v plné verzi hry!')">
+                <div style="font-size:2.4rem;">🔍</div>
+                <h3 style="margin:8px 0;">4. Detektivní lupa</h3>
+                <p style="font-size:0.9rem; color:#94a3b8;">Hledání chyb v dopisech skřítka Chybíka</p>
+                <span>🔒 Plná verze</span>
+            </div>
+            <div class="map-card locked" onclick="alert('Tato komnata je dostupná v plné verzi hry!')">
+                <div style="font-size:2.4rem;">⚖️</div>
+                <h3 style="margin:8px 0;">5. Kouzelná váha</h3>
+                <p style="font-size:0.9rem; color:#94a3b8;">Vyvažování misek pomocí hádanek</p>
+                <span>🔒 Plná verze</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. KOMNATA ZRCADEL -->
+    <div class="screen" id="screen-room1">
+        <div class="floating-header">
+            <h2>1. Komnata zrcadel (<span id="r1-progress">1</span> / 5)</h2>
+            <div>Klikni na zrcadlo se správným slovem. Pokud váháš, klikni na Sovu Bělu vpravo dole!</div>
+            <div class="sentence-box" id="r1-sentence"></div>
+        </div>
+
+        <div class="mirrors-row">
+            <div class="mirror" id="mirror-left" onclick="checkMirror('left')"></div>
+            <div class="mirror" id="mirror-right" onclick="checkMirror('right')"></div>
+        </div>
+
+        <div class="floating-footer">
+            <span id="r1-feedback" style="font-weight:700; font-size:1.1rem;">Vyber správné zrcadlo!</span>
+        </div>
+    </div>
+
+    <!-- ZÁVĚR UKÁZKY (PRODEJNÍ VÝZVA) -->
+    <div class="screen" id="screen-end" style="background-image: linear-gradient(rgba(9, 13, 22, 0.6), rgba(9, 13, 22, 0.7)), url('finale.jpeg'), url('finale.jpg'), radial-gradient(circle, #78350f, #0f172a);">
+        <div class="promo-card">
+            <h2>🎉 Skvěle! První číslici kódu (3) máte v kapse!</h2>
+            <p style="font-size:1.1rem; color:#e2e8f0;">Líbila se vám ukázka? Odemkněte pro své žáky nebo děti celý hrad Pravopis!</p>
+            <div class="promo-list">
+                ✅ <strong>Všech 5 interaktivních komnat</strong> + finální zámek s diplomem k tisku<br>
+                ✅ <strong>Přehled výsledků pro učitele</strong> (čas, počet chyb a konkrétní chybná slova žáků)<br>
+                ✅ <strong>Sada tištěných pracovních listů</strong> (list ke hře, domácí trénink a klíč řešení)<br>
+                ✅ <strong>Vlastní kód třídy</strong> – bez registrace žáků a bez instalace
+            </div>
+            <br>
+            <!-- SEM VLOŽTE ODKAZ NA SVŮJ PRODEJNÍ WEB / SIMPLESHOP / UČITELNICI -->
+            <a href="https://zuz-stareckova.github.io/vyjmenovana-slova-b/" target="_blank" class="btn">Získat plnou verzi hry ➔</a>
+        </div>
+    </div>
+
+    <!-- SOVA BĚLA -->
+    <div class="owl-widget">
+        <div class="owl-bubble" id="owl-bubble">Klikni na mě, když budeš potřebovat vysvětlit význam slov!</div>
+        <div class="owl-avatar" onclick="toggleOwl()" title="Nápověda Sovy Běly">
+            <img src="sova.jpeg" alt="Sova Běla" onerror="this.onerror=null; this.src='sova.JPEG';">
+        </div>
+    </div>
+
+    <script>
+        const demoR1 = [
+            {
+                s: "V neděli chceme všichni _______ doma a hrát hry.",
+                l: "BÝT", r: "BÍT", c: "left",
+                h: "BÝT znamená existovat, nacházet se (tvrdé Ý). BÍT znamená tlouct nebo udeřit (měkké Í)."
+            },
+            {
+                s: "Musím si _______ vybitý mobil, abych mohl zavolat.",
+                l: "DOBÝT", r: "DOBÍT", c: "right",
+                h: "DOBÍT znamená doplnit energii nebo udeřit (měkké Í). DOBÝT znamená získat hrad nebo území (tvrdé Ý)."
+            },
+            {
+                s: "Kuba se snažil _______ úkol co nejrychleji a udělal chyby.",
+                l: "ODBÍT", r: "ODBÝT", c: "right",
+                h: "ODBÝT znamená udělat něco nedbale, odfláknout to (tvrdé Ý). ODBÍT znamená zazvonit nebo odrazit míč (měkké Í)."
+            },
+            {
+                s: "Na zahradě rostlo jen vysoké _______ a plevel.",
+                l: "BÝLÍ", r: "BÍLÝ", c: "left",
+                h: "BÝLÍ je plevel a rostliny od slova bylina (tvrdé Ý). BÍLÝ je barva jako sníh (měkké Í)."
+            },
+            {
+                s: "Hodiny na věži právě ___________ poledne.",
+                l: "ODBYLY", r: "ODBILY", c: "right",
+                h: "ODBILY znamená zazvonily, odtloukly čas (měkké I). ODBYLY znamená odflákly nějakou práci (tvrdé Y)."
+            }
+        ];
+
+        let idx = 0;
+
+        function showScreen(id) {
+            document.getElementById('owl-bubble').style.display = 'none';
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function toggleOwl() {
+            const b = document.getElementById('owl-bubble');
+            b.style.display = b.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function openRoom1() {
+            idx = 0;
+            showScreen('screen-room1');
+            loadQ();
+        }
+
+        function loadQ() {
+            const q = demoR1[idx];
+            document.getElementById('r1-progress').innerText = idx + 1;
+            document.getElementById('r1-sentence').innerText = q.s;
+            document.getElementById('mirror-left').innerText = q.l;
+            document.getElementById('mirror-right').innerText = q.r;
+            document.getElementById('mirror-left').className = 'mirror';
+            document.getElementById('mirror-right').className = 'mirror';
+            document.getElementById('owl-bubble').innerText = q.h;
+            document.getElementById('owl-bubble').style.display = 'none';
+        }
+
+        function checkMirror(side) {
+            document.getElementById('owl-bubble').style.display = 'none';
+            const q = demoR1[idx];
+            const m = document.getElementById('mirror-' + side);
+            const fb = document.getElementById('r1-feedback');
+
+            if (side === q.c) {
+                m.classList.add('correct');
+                fb.innerHTML = "<span style='color:#34d399'>✨ Správně!</span>";
+                setTimeout(() => {
+                    idx++;
+                    if (idx < demoR1.length) {
+                        loadQ();
+                        fb.innerText = "Vyber správné zrcadlo!";
+                    } else {
+                        showScreen('screen-end');
+                    }
+                }, 700);
+            } else {
+                m.classList.add('shake');
+                fb.innerHTML = "<span style='color:#f87171'>❌ Tohle zrcadlo se zamlžilo, zkus druhé! (Klikni na Sovu Bělu pro nápovědu)</span>";
+                setTimeout(() => m.classList.remove('shake'), 400);
+            }
+        }
+    </script>
+</body>
+</html>
