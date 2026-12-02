@@ -2202,8 +2202,7 @@
       wrongWords: wrongWords,
       t: Date.now()
     });
-    const ping = new Image();
-    ping.src = `${SCRIPT_URL}?${params.toString()}`;
+    fetch(`${SCRIPT_URL}?${params.toString()}`, { mode: "no-cors" });
   }
 </script>
 <!-- === KONEC MODULU === -->
