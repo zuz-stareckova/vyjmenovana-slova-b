@@ -1248,30 +1248,25 @@
         </div>
     </div>
 
-    <!-- 2. STANOVIŠTĚ: SKŘÍŇKA S PŘÍBUZNÝMI SLOVY -->
+    <!-- 2. STANOVIŠTĚ: SKŘÍŇKA S PŘÍBUZNÝMI SLOVY (5 TRUHLIČEK PO SOBĚ) -->
     <div class="screen" id="screen-room2">
         <div class="floating-header">
-            <h2>2. Skříňka s příbuznými slovy</h2>
-            <p>Do truhličky patří jen <strong>4 slova příbuzná k vyjmenovaným slovům po B</strong> (kde doplníme tvrdé Y). Klikni na ně a ulož je do truhly!</p>
+            <h2>2. Skříňka s příbuznými slovy (<span id="r2-chest-num">1</span> / 5)</h2>
+            <p id="r2-instruction">Do truhličky ulož jen slova příbuzná ke slovu <strong>BYLINA</strong> (kde doplníme tvrdé Y).</p>
         </div>
 
         <div class="chest-showcase">
             <div class="chest-top-row">
                 <img src="icon_box.png" alt="Truhla" style="width:44px; height:44px; border-radius:10px;" onerror="fixImage(this, 'icon_box', '🧰')">
-                <span>Truhlička na vyjmenovaná a příbuzná slova (<span id="r2-count">0</span> / 4):</span>
+                <span id="r2-chest-title">Truhlička: BYLINA (<span id="r2-count">0</span> / <span id="r2-total">3</span>)</span>
             </div>
-            <div class="chest-collected-slots">
-                <div class="collected-slot" id="r2-slot-0">1. místo</div>
-                <div class="collected-slot" id="r2-slot-1">2. místo</div>
-                <div class="collected-slot" id="r2-slot-2">3. místo</div>
-                <div class="collected-slot" id="r2-slot-3">4. místo</div>
-            </div>
+            <div class="chest-collected-slots" id="r2-slots"></div>
         </div>
 
         <div class="cards-area" id="r2-cards"></div>
 
         <div class="floating-footer">
-            <span id="r2-feedback" style="font-weight:700; font-size:1.05rem;">Pozor na chytáky od slova BÍLÝ nebo BĚŽET!</span>
+            <span id="r2-feedback" style="font-weight:700; font-size:1.05rem;">Vyber jen slova příbuzná k zadanému slovu!</span>
             <button class="btn" id="btn-back-2" style="display:none; padding:8px 20px; font-size:1rem;" onclick="showScreen('screen-map')">Zpět na mapu ➔</button>
         </div>
     </div>
@@ -1318,7 +1313,7 @@
     <!-- 5. STANOVIŠTĚ: KOUZELNÁ VÁHA -->
     <div class="screen" id="screen-room5">
         <div class="floating-header">
-            <h2>5. Kouzelná váha (<span id="r5-progress">1</span>/3)</h2>
+            <h2>5. Kouzelná váha (<span id="r5-progress">1</span>/5)</h2>
             <p>Na levé misce leží těžká hádanka. Vyber správné závaží, přesuň ho na pravou misku a vyvaž váhu!</p>
         </div>
 
@@ -1539,18 +1534,58 @@
             window.gameSession.wrongWords.push("K" + roomNum + ": " + detail);
         }
 
-        /* ================= 1. KOMNATA ZRCADEL ================= */
+       /* ================= 1. KOMNATA ZRCADEL ================= */
         const r1Data = [
-            { s: "V neděli chceme všichni _______ doma a hrát hry.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(tlouct)"], c: "left", h: "Nikdo nikoho netluče! Chceme se doma nacházet – to je vyjmenované slovo BÝT." },
-            { s: "Musím si _______ vybitý mobil, abych mohl zavolat.", l: ["DOBÝT", "(získat hrad)"], r: ["DOBÍT", "(doplnit energii)"], c: "right", h: "Doplňujeme energii do baterky, neobsazujeme hrad. Píšeme měkké I (dobít)." },
-            { s: "Kuba se snažil _______ úkol co nejrychleji a udělal chyby.", l: ["ODBÍT", "(zazvonit – hodiny)"], r: ["ODBÝT", "(udělat nedbale)"], c: "right", h: "Odfláknout práci je příbuzné ke slovu BÝT (odbýt)." },
-            { s: "Na zahradě rostlo jen vysoké _______ a plevel.", l: ["BÝLÍ", "(plevel, rostliny)"], r: ["BÍLÝ", "(barva jako sníh)"], c: "left", h: "Býlí je plevel a souvisí se slovem bylina (tvrdé Y)." },
-            { s: "Starý kovář musel silně _______ kladivem do rozžhaveného železa.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(tlouct, udeřit)"], c: "right", h: "Kovář tluče kladivem do kovadliny – píšeme měkké I (bít)." },
-            { s: "Babička si upekla k snídani křupavý _______ rohlík.", l: ["BÝLÍ", "(plevel)"], r: ["BÍLÝ", "(světlá barva)"], c: "right", h: "Rohlík má světlou barvu – píšeme dlouhé měkké Í (bílý)." },
-            { s: "Stateční rytíři dokázali po dlouhém boji _______ nepřátelský hrad.", l: ["DOBÝT", "(získat, obsadit)"], r: ["DOBÍT", "(doplnit baterii)"], c: "left", h: "Získat hrad je příbuzné ke slovu BÝT – píšeme tvrdé Ý (dobýt)." },
-            { s: "Věžní hodiny na náměstí právě začaly _______ poledne.", l: ["ODBÝT", "(odfláknout)"], r: ["ODBÍT", "(zazvonit, odzvonit)"], c: "right", h: "Hodiny odbíjejí čas (tlouct) – píšeme měkké Í (odbít)." },
-            { s: "V létě chtěl malý Honzík _______ slavným cestovatelem.", l: ["BÝT", "(stát se někým)"], r: ["BÍT", "(tlouct)"], c: "left", h: "Stát se cestovatelem souvisí se slovem BÝT – píšeme tvrdé Ý." },
-            { s: "Když se na obloze blýská, hrom začne hlasitě _______.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(hřmít, tlouct)"], c: "right", h: "Hrom tluče a duní – píšeme měkké I (bít)." }
+            {
+                s: "V neděli chceme všichni _______ doma a hrát hry.",
+                l: "BÝT", r: "BÍT", c: "left",
+                h: "BÝT znamená existovat, nacházet se (tvrdé Ý). BÍT znamená tlouct nebo udeřit (měkké Í)."
+            },
+            {
+                s: "Musím si _______ vybitý mobil, abych mohl zavolat.",
+                l: "DOBÝT", r: "DOBÍT", c: "right",
+                h: "DOBÍT znamená doplnit energii nebo udeřit (měkké Í). DOBÝT znamená získat hrad nebo území (tvrdé Ý)."
+            },
+            {
+                s: "Kuba se snažil _______ úkol co nejrychleji a udělal chyby.",
+                l: "ODBÍT", r: "ODBÝT", c: "right",
+                h: "ODBÝT znamená udělat něco nedbale, odfláknout to (tvrdé Ý). ODBÍT znamená zazvonit nebo odrazit míč (měkké Í)."
+            },
+            {
+                s: "Na zahradě rostlo jen vysoké _______ a plevel.",
+                l: "BÝLÍ", r: "BÍLÝ", c: "left",
+                h: "BÝLÍ je plevel a rostliny od slova bylina (tvrdé Ý). BÍLÝ je barva jako sníh (měkké Í)."
+            },
+            {
+                s: "Starý kovář musel silně _______ kladivem do rozžhaveného železa.",
+                l: "BÝT", r: "BÍT", c: "right",
+                h: "BÍT znamená tlouct nebo udeřit (měkké Í). BÝT znamená existovat (tvrdé Ý)."
+            },
+            {
+                s: "Babička si upekla k snídani křupavý _______ rohlík.",
+                l: "BÝLÍ", r: "BÍLÝ", c: "right",
+                h: "BÍLÝ označuje světlou barvu (měkké Í). BÝLÍ je plevel na zahradě (tvrdé Ý)."
+            },
+            {
+                s: "Stateční rytíři dokázali po dlouhém boji _______ nepřátelský hrad.",
+                l: "DOBÝT", r: "DOBÍT", c: "left",
+                h: "DOBÝT znamená získat nebo obsadit hrad (tvrdé Ý). DOBÍT znamená doplnit baterii (měkké Í)."
+            },
+            {
+                s: "Hodiny na věži právě ___________ poledne.",
+                l: "ODBYLY", r: "ODBILY", c: "right",
+                h: "ODBILY znamená zazvonily, odtloukly čas (měkké I). ODBYLY znamená odflákly nějakou práci (tvrdé Y)."
+            },
+            {
+                s: "Honzík chtěl _______ slavným cestovatelem.",
+                l: "BÝT", r: "BÍT", c: "left",
+                h: "BÝT znamená existovat, stát se někým (tvrdé Ý). BÍT znamená tlouct nebo udeřit (měkké Í)."
+            },
+            {
+                s: "Když se na obloze blýská, hrom začne hlasitě _______.",
+                l: "BÝT", r: "BÍT", c: "right",
+                h: "BÍT znamená dunět, tlouct (měkké Í). BÝT znamená existovat (tvrdé Ý)."
+            }
         ];
         let r1Idx = 0;
 
@@ -1558,10 +1593,10 @@
             const q = r1Data[r1Idx];
             document.getElementById('r1-progress').innerText = r1Idx + 1;
             document.getElementById('r1-sentence').innerText = q.s;
-            document.getElementById('word-left').innerText = q.l[0];
-            document.getElementById('sub-left').innerText = q.l[1];
-            document.getElementById('word-right').innerText = q.r[0];
-            document.getElementById('sub-right').innerText = q.r[1];
+            document.getElementById('word-left').innerText = q.l;
+            document.getElementById('sub-left').innerText = "";
+            document.getElementById('word-right').innerText = q.r;
+            document.getElementById('sub-right').innerText = "";
             document.getElementById('owl-text').innerText = q.h;
             document.getElementById('mirror-left').className = 'mirror';
             document.getElementById('mirror-right').className = 'mirror';
@@ -1588,8 +1623,8 @@
                 }, 800);
             } else {
                 playSound('error');
-                const chosenWord = side === 'left' ? q.l[0] : q.r[0];
-                const rightWord = q.c === 'left' ? q.l[0] : q.r[0];
+                const chosenWord = side === 'left' ? q.l : q.r;
+                const rightWord = q.c === 'left' ? q.l : q.r;
                 logWrongWord(1, chosenWord + " (správně " + rightWord + ")");
                 m.classList.add('shake');
                 fb.innerHTML = "<span style='color:#f87171'>❌ Tohle zrcadlo se zamlžilo, zkus druhé!</span>";
@@ -1597,32 +1632,101 @@
             }
         }
 
-        /* ================= 2. SKŘÍŇKA S PŘÍBUZNÝMI SLOVY ================= */
-        const r2Words = [
-            { mask: "b_lina", full: "bylina", ok: true, reason: "vyjmenované slovo BYLINA" },
-            { mask: "b_lý", full: "bílý", ok: false, reason: "barva BÍLÝ (píše se měkké Í)" },
-            { mask: "b_ložravec", full: "býložravec", ok: true, reason: "příbuzné ke slovu BÝLÍ" },
-            { mask: "b_lkovina", full: "bílkovina", ok: false, reason: "příbuzné ke slovu BÍLÝ (bílek)" },
-            { mask: "b_dliště", full: "bydliště", ok: true, reason: "příbuzné ke slovu BYDLIT" },
-            { mask: "b_da", full: "bída", ok: false, reason: "slovo BÍDA nepatří mezi vyjmenovaná (měkké Í)" },
-            { mask: "kob_la", full: "kobyla", ok: true, reason: "vyjmenované slovo KOBYLA" },
-            { mask: "b_loba", full: "běloba", ok: false, reason: "příbuzné ke slovu BÍLÝ" }
+        /* ================= 2. SKŘÍŇKA S PŘÍBUZNÝMI SLOVY (5 TRUHLIČEK) ================= */
+        const r2Chests = [
+            {
+                root: "BYLINA",
+                hint: "Hledej slova příbuzná ke slovu BYLINA (rostliny, plevel). Pozor na slova od BÍLÝ!",
+                words: [
+                    { mask: "b_lina", full: "bylina", ok: true, reason: "vyjmenované slovo BYLINA" },
+                    { mask: "b_ložravec", full: "býložravec", ok: true, reason: "příbuzné ke slovu BYLINA" },
+                    { mask: "b_linkář", full: "bylinkář", ok: true, reason: "příbuzné ke slovu BYLINA" },
+                    { mask: "b_lý", full: "bílý", ok: false, reason: "označuje barvu BÍLÝ (měkké Í)" },
+                    { mask: "b_lkovina", full: "bílkovina", ok: false, reason: "pochází od slova BÍLÝ / bílek" },
+                    { mask: "b_loba", full: "běloba", ok: false, reason: "pochází od slova BÍLÝ" }
+                ]
+            },
+            {
+                root: "BYDLIT",
+                hint: "Hledej 3 slova příbuzná ke slovu BYDLIT (místo, kde někdo žije).",
+                words: [
+                    { mask: "b_dliště", full: "bydliště", ok: true, reason: "příbuzné ke slovu BYDLIT" },
+                    { mask: "ob_dlí", full: "obydlí", ok: true, reason: "příbuzné ke slovu BYDLIT" },
+                    { mask: "zab_dlet", full: "zabydlet", ok: true, reason: "příbuzné ke slovu BYDLIT" },
+                    { mask: "b_dlo", full: "bidlo", ok: false, reason: "bidlo je tyč pro slepice (měkké I)" },
+                    { mask: "b_da", full: "bída", ok: false, reason: "slovo BÍDA není příbuzné k bydlit" },
+                    { mask: "b_č", full: "bič", ok: false, reason: "slovo BIČ má měkké I" }
+                ]
+            },
+            {
+                root: "BÝT",
+                hint: "Hledej 3 slova příbuzná ke slovu BÝT (existovat, pobývat, přebytek).",
+                words: [
+                    { mask: "přeb_vat", full: "přebývat", ok: true, reason: "příbuzné ke slovu BÝT" },
+                    { mask: "zb_tek", full: "zbytek", ok: true, reason: "příbuzné ke slovu BÝT" },
+                    { mask: "ná_b_tek", full: "nábytek", ok: true, reason: "příbuzné ke slovu BÝT / BYDLIT" },
+                    { mask: "b_tva", full: "bitva", ok: false, reason: "pochází od slova BÍT (tlouct)" },
+                    { mask: "odb_t", full: "odbít", ok: false, reason: "hodiny odbíjejí (od slova BÍT)" },
+                    { mask: "rozb_t", full: "rozbít", ok: false, reason: "pochází od slova BÍT" }
+                ]
+            },
+            {
+                root: "OBYVATEL",
+                hint: "Hledej 2 slova příbuzná ke slovu OBYVATEL.",
+                words: [
+                    { mask: "ob_vatelstvo", full: "obyvatelstvo", ok: true, reason: "příbuzné ke slovu OBYVATEL" },
+                    { mask: "ob_vatelský", full: "obyvatelský", ok: true, reason: "příbuzné ke slovu OBYVATEL" },
+                    { mask: "ob_čej", full: "obyčej", ok: false, reason: "jiné vyjmenované slovo (OBYČEJ)" },
+                    { mask: "b_strý", full: "bystrý", ok: false, reason: "jiné vyjmenované slovo (BYSTRÝ)" },
+                    { mask: "b_k", full: "býk", ok: false, reason: "jiné vyjmenované slovo (BÝK)" }
+                ]
+            },
+            {
+                root: "BYSTRÝ",
+                hint: "Hledej 2 slova příbuzná ke slovu BYSTRÝ (rychlý, chytrý).",
+                words: [
+                    { mask: "b_střina", full: "bystřina", ok: true, reason: "příbuzné ke slovu BYSTRÝ (rychlý potok)" },
+                    { mask: "b_strost", full: "bystrost", ok: true, reason: "příbuzné ke slovu BYSTRÝ" },
+                    { mask: "kob_la", full: "kobyla", ok: false, reason: "jiné vyjmenované slovo (KOBYLA)" },
+                    { mask: "b_lý", full: "bílý", ok: false, reason: "barva BÍLÝ (měkké Í)" },
+                    { mask: "b_lík", full: "bílík", ok: false, reason: "od slova BÍLÝ (měkké Í)" }
+                ]
+            }
         ];
+
+        let r2ChestIdx = 0;
         let r2Collected = 0;
 
         function initR2() {
+            r2ChestIdx = 0;
+            loadR2Chest();
+        }
+
+        function loadR2Chest() {
+            const chest = r2Chests[r2ChestIdx];
+            const targetCount = chest.words.filter(w => w.ok).length;
+            r2Collected = 0;
+
+            document.getElementById('r2-chest-num').innerText = r2ChestIdx + 1;
+            document.getElementById('r2-instruction').innerHTML = `Do truhličky ulož jen slova příbuzná ke slovu <strong>${chest.root}</strong> (tvrdé Y).`;
+            document.getElementById('r2-chest-title').innerHTML = `Truhlička: ${chest.root} (<span id="r2-count">0</span> / <span id="r2-total">${targetCount}</span>)`;
+            document.getElementById('owl-text').innerText = chest.hint;
+
+            const slotsDiv = document.getElementById('r2-slots');
+            slotsDiv.innerHTML = '';
+            for (let i = 0; i < targetCount; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'collected-slot';
+                slot.id = 'r2-slot-' + i;
+                slot.innerText = (i + 1) + '. místo';
+                slotsDiv.appendChild(slot);
+            }
+
             const area = document.getElementById('r2-cards');
             area.innerHTML = '';
-            r2Collected = 0;
-            document.getElementById('r2-count').innerText = '0';
-            for (let i = 0; i < 4; i++) {
-                const slot = document.getElementById('r2-slot-' + i);
-                slot.className = 'collected-slot';
-                slot.innerText = (i + 1) + '. místo';
-            }
-            document.getElementById('owl-text').innerText = "Zkus si v duchu doplnit I/Í nebo Y/Ý. Do truhly patří jen ta slova, do kterých patří tvrdé Y (bylina, býložravec, bydliště, kobyla).";
-            
-            r2Words.forEach(item => {
+            const shuffledWords = [...chest.words].sort(() => Math.random() - 0.5);
+
+            shuffledWords.forEach(item => {
                 const div = document.createElement('div');
                 div.className = 'word-card';
                 div.innerText = item.mask;
@@ -1633,23 +1737,32 @@
                         playSound('success');
                         div.innerText = item.full;
                         div.classList.add('collected');
-                        
+
                         const slot = document.getElementById('r2-slot-' + r2Collected);
                         slot.innerText = '✨ ' + item.full;
                         slot.classList.add('filled');
-                        
+
                         r2Collected++;
                         document.getElementById('r2-count').innerText = r2Collected;
-                        document.getElementById('r2-feedback').innerHTML = "<span style='color:#34d399'>✨ Uloženo v truhle: <strong>" + item.full + "</strong> (" + item.reason + ")</span>";
-                        if (r2Collected === 4) {
-                            document.getElementById('r2-feedback').innerHTML = "<span style='color:#fde047'>🎉 Truhlička je plná! Získal jsi číslici: 7</span>";
-                            unlockDigit(2);
+                        document.getElementById('r2-feedback').innerHTML = `<span style='color:#34d399'>✨ Uloženo v truhle: <strong>${item.full}</strong> (${item.reason})</span>`;
+
+                        if (r2Collected === targetCount) {
+                            if (r2ChestIdx < r2Chests.length - 1) {
+                                document.getElementById('r2-feedback').innerHTML = `<span style='color:#fde047'>✅ Truhlička ${chest.root} je plná! Otevírá se další...</span>`;
+                                setTimeout(() => {
+                                    r2ChestIdx++;
+                                    loadR2Chest();
+                                }, 1200);
+                            } else {
+                                document.getElementById('r2-feedback').innerHTML = "<span style='color:#fde047'>🎉 Všech 5 truhliček je plných! Získal jsi číslici: 7</span>";
+                                unlockDigit(2);
+                            }
                         }
                     } else {
                         playSound('error');
-                        logWrongWord(2, item.full);
+                        logWrongWord(2, item.full + " (truhla " + chest.root + ")");
                         div.classList.add('shake');
-                        document.getElementById('r2-feedback').innerHTML = "<span style='color:#f87171'>❌ To do truhly nepatří! Je to " + item.reason + ".</span>";
+                        document.getElementById('r2-feedback').innerHTML = `<span style='color:#f87171'>❌ To sem nepatří! Je to ${item.reason}.</span>`;
                         setTimeout(() => div.classList.remove('shake'), 400);
                     }
                 };
@@ -1666,7 +1779,7 @@
             { s: "Maminka uvařila zdravý <span style='color:#fbbf24'>b_l</span>inný čaj.", word: "bylinný", opts: ["y", "i"], c: "y", h: "Bylinný pochází od vyjmenovaného slova BYLINA – krátké Y." },
             { s: "Naše hnědá ko<span style='color:#fbbf24'>b_l</span>a se napila z potoka.", word: "kobyla", opts: ["y", "i"], c: "y", h: "Kobyla je vyjmenované slovo po B – krátké tvrdé Y." },
             { s: "Rytíři dokázali po dlouhém boji do<span style='color:#fbbf24'>b_t</span> hrad.", word: "dobýt", opts: ["ý", "í"], c: "ý", h: "Dobýt hrad (získat) souvisí se slovem BÝT – dlouhé Ý." },
-            { s: "Hodiny na věži právě začaly od<span style='color:#fbbf24'>b_t</span> poledne.", word: "odbít", opts: ["í", "ý"], c: "í", h: "Hodiny odbíjejí (tlouct) – píšeme dlouhé měkké Í." },
+            { s: "Hodiny na věži právě začaly od<span style='color:#fbbf24'>b_j</span>et poledne.", word: "odbíjet", opts: ["í", "ý"], c: "í", h: "Hodiny odbíjejí (tlouct) – píšeme dlouhé měkké Í." },
             { s: "Zámecký pán měl velmi vzácný pří<span style='color:#fbbf24'>b_t</span>ek.", word: "příbytek", opts: ["y", "i"], c: "y", h: "Příbytek souvisí se slovem BYDLIT – krátké tvrdé Y." },
             { s: "Dědeček pokosil na okraji pole vysoké <span style='color:#fbbf24'>b_l</span>í.", word: "býlí", opts: ["ý", "í"], c: "ý", h: "Býlí je plevel (od slova bylina) – dlouhé tvrdé Ý." }
         ];
@@ -1696,7 +1809,6 @@
             const optsDiv = document.getElementById('r3-options');
             optsDiv.innerHTML = '';
 
-            // Náhodné promíchání možností, aby správná nebyla vždy první
             const shuffledOpts = [...q.opts].sort(() => Math.random() - 0.5);
 
             shuffledOpts.forEach(letter => {
@@ -1886,11 +1998,13 @@
             }
         }
 
-        /* ================= 5. KOUZELNÁ VÁHA ================= */
+       /* ================= 5. KOUZELNÁ VÁHA (5 VĚT) ================= */
         const r5Riddles = [
             { q: "Zvíře, které se živí pouze rostlinami:", opts: ["býložravec", "bíložravec", "masožravec"], c: 0, h: "Žere býlí a byliny – píšeme tvrdé Y (býložravec)." },
             { q: "Místo, kde člověk trvale žije:", opts: ["bidliště", "bydliště", "bělidlo"], c: 1, h: "Souvisí se slovem BYDLIT – píšeme tvrdé Y (bydliště)." },
-            { q: "Nepotřebný plevel na zahradě:", opts: ["bílí", "býlí", "běloba"], c: 1, h: "Souvisí se slovem BYLINA – píšeme tvrdé Y (býlí)." }
+            { q: "Nepotřebný plevel na zahradě:", opts: ["bílí", "býlí", "běloba"], c: 1, h: "Souvisí se slovem BYLINA – píšeme tvrdé Y (býlí)." },
+            { q: "Rychlý horský potok:", opts: ["bistřina", "bystřina", "bělina"], c: 1, h: "Souvisí se slovem BYSTRÝ – píšeme tvrdé Y (bystřina)." },
+            { q: "Ten, kdo žije v nějaké obci nebo městě:", opts: ["obivatel", "obyvatel", "objevitel"], c: 1, h: "Vyjmenované slovo OBYVATEL – píšeme tvrdé Y." }
         ];
         let r5Idx = 0;
         let r5Locked = false;
