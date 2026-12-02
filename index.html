@@ -1532,9 +1532,15 @@
                 setTimeout(() => c.remove(), 4000);
             }
         }
+/* Pomocná funkce pro záznam konkrétního chybného slova */
+        function logWrongWord(roomNum, detail) {
+            if (!window.gameSession) return;
+            if (!window.gameSession.wrongWords) window.gameSession.wrongWords = [];
+            window.gameSession.wrongWords.push("K" + roomNum + ": " + detail);
+        }
 
         /* ================= 1. KOMNATA ZRCADEL ================= */
-       const r1Data = [
+        const r1Data = [
             { s: "V neděli chceme všichni _______ doma a hrát hry.", l: ["BÝT", "(existovat)"], r: ["BÍT", "(tlouct)"], c: "left", h: "Nikdo nikoho netluče! Chceme se doma nacházet – to je vyjmenované slovo BÝT." },
             { s: "Musím si _______ vybitý mobil, abych mohl zavolat.", l: ["DOBÝT", "(získat hrad)"], r: ["DOBÍT", "(doplnit energii)"], c: "right", h: "Doplňujeme energii do baterky, neobsazujeme hrad. Píšeme měkké I (dobít)." },
             { s: "Kuba se snažil _______ úkol co nejrychleji a udělal chyby.", l: ["ODBÍT", "(zazvonit – hodiny)"], r: ["ODBÝT", "(udělat nedbale)"], c: "right", h: "Odfláknout práci je příbuzné ke slovu BÝT (odbýt)." },
@@ -1582,13 +1588,16 @@
                 }, 800);
             } else {
                 playSound('error');
+                const chosenWord = side === 'left' ? q.l[0] : q.r[0];
+                const rightWord = q.c === 'left' ? q.l[0] : q.r[0];
+                logWrongWord(1, chosenWord + " (správně " + rightWord + ")");
                 m.classList.add('shake');
                 fb.innerHTML = "<span style='color:#f87171'>❌ Tohle zrcadlo se zamlžilo, zkus druhé!</span>";
                 setTimeout(() => m.classList.remove('shake'), 400);
             }
         }
 
-        /* ================= 2. SKŘÍŇKA S PŘÍBUZNÝMI SLOVY (DOPLŇOVAČKA DO TRUHLY) ================= */
+        /* ================= 2. SKŘÍŇKA S PŘÍBUZNÝMI SLOVY ================= */
         const r2Words = [
             { mask: "b_lina", full: "bylina", ok: true, reason: "vyjmenované slovo BYLINA" },
             { mask: "b_lý", full: "bílý", ok: false, reason: "barva BÍLÝ (píše se měkké Í)" },
@@ -1638,6 +1647,7 @@
                         }
                     } else {
                         playSound('error');
+                        logWrongWord(2, item.full);
                         div.classList.add('shake');
                         document.getElementById('r2-feedback').innerHTML = "<span style='color:#f87171'>❌ To do truhly nepatří! Je to " + item.reason + ".</span>";
                         setTimeout(() => div.classList.remove('shake'), 400);
@@ -1647,18 +1657,18 @@
             });
         }
 
-        /* ================= 3. BLUDIŠTĚ V KNIHOVNĚ (10 KROKŮ, KRÁTKÉ I DLOUHÉ) ================= */
+        /* ================= 3. BLUDIŠTĚ V KNIHOVNĚ (NÁHODNÉ MÍCHÁNÍ MOŽNOSTÍ) ================= */
         const r3Steps = [
-            { s: "Na starém ná<span style='color:#fbbf24'>b_t</span>ku seděl moudrý kocour.", opts: ["y", "i"], c: "y", h: "Nábytek je příbuzný ke slovu BÝT / BYDLIT – krátké tvrdé Y." },
-            { s: "Na louce se pásl silný strakatý <span style='color:#fbbf24'>b_k</span>.", opts: ["ý", "í"], c: "ý", h: "Býk má dlouhou samohlásku – píšeme dlouhé tvrdé Ý." },
-            { s: "Na sněhu byly vidět stopy po <span style='color:#fbbf24'>b_l</span>ém zajíci.", opts: ["í", "ý"], c: "í", h: "Bílý označuje barvu – píšeme dlouhé měkké Í." },
-            { s: "V celé <span style='color:#fbbf24'>b_t</span>ovce krásně voněl čerstvý koláč.", opts: ["y", "i"], c: "y", h: "Bytovka souvisí se slovem BYT – krátké tvrdé Y." },
-            { s: "Maminka uvařila zdravý <span style='color:#fbbf24'>b_l</span>inný čaj.", opts: ["y", "i"], c: "y", h: "Bylinný pochází od vyjmenovaného slova BYLINA – krátké Y." },
-            { s: "Naše hnědá ko<span style='color:#fbbf24'>b_l</span>a se napila z potoka.", opts: ["y", "i"], c: "y", h: "Kobyla je vyjmenované slovo po B – krátké tvrdé Y." },
-            { s: "Rytíři dokázali po dlouhém boji do<span style='color:#fbbf24'>b_t</span> hrad.", opts: ["ý", "í"], c: "ý", h: "Dobýt hrad (získat) souvisí se slovem BÝT – dlouhé Ý." },
-            { s: "Hodiny na věži právě začaly od<span style='color:#fbbf24'>b_t</span> poledne.", opts: ["í", "ý"], c: "í", h: "Hodiny odbíjejí (tlouct) – píšeme dlouhé měkké Í." },
-            { s: "Zámecký pán měl velmi vzácný pří<span style='color:#fbbf24'>b_t</span>ek.", opts: ["y", "i"], c: "y", h: "Příbytek souvisí se slovem BYDLIT – krátké tvrdé Y." },
-            { s: "Dědeček pokosil na okraji pole vysoké <span style='color:#fbbf24'>b_l</span>í.", opts: ["ý", "í"], c: "ý", h: "Býlí je plevel (od slova bylina) – dlouhé tvrdé Ý." }
+            { s: "Na starém ná<span style='color:#fbbf24'>b_t</span>ku seděl moudrý kocour.", word: "nábytek", opts: ["y", "i"], c: "y", h: "Nábytek je příbuzný ke slovu BÝT / BYDLIT – krátké tvrdé Y." },
+            { s: "Na louce se pásl silný strakatý <span style='color:#fbbf24'>b_k</span>.", word: "býk", opts: ["ý", "í"], c: "ý", h: "Býk má dlouhou samohlásku – píšeme dlouhé tvrdé Ý." },
+            { s: "Na sněhu byly vidět stopy po <span style='color:#fbbf24'>b_l</span>ém zajíci.", word: "bílém", opts: ["í", "ý"], c: "í", h: "Bílý označuje barvu – píšeme dlouhé měkké Í." },
+            { s: "V celé <span style='color:#fbbf24'>b_t</span>ovce krásně voněl čerstvý koláč.", word: "bytovce", opts: ["y", "i"], c: "y", h: "Bytovka souvisí se slovem BYT – krátké tvrdé Y." },
+            { s: "Maminka uvařila zdravý <span style='color:#fbbf24'>b_l</span>inný čaj.", word: "bylinný", opts: ["y", "i"], c: "y", h: "Bylinný pochází od vyjmenovaného slova BYLINA – krátké Y." },
+            { s: "Naše hnědá ko<span style='color:#fbbf24'>b_l</span>a se napila z potoka.", word: "kobyla", opts: ["y", "i"], c: "y", h: "Kobyla je vyjmenované slovo po B – krátké tvrdé Y." },
+            { s: "Rytíři dokázali po dlouhém boji do<span style='color:#fbbf24'>b_t</span> hrad.", word: "dobýt", opts: ["ý", "í"], c: "ý", h: "Dobýt hrad (získat) souvisí se slovem BÝT – dlouhé Ý." },
+            { s: "Hodiny na věži právě začaly od<span style='color:#fbbf24'>b_t</span> poledne.", word: "odbít", opts: ["í", "ý"], c: "í", h: "Hodiny odbíjejí (tlouct) – píšeme dlouhé měkké Í." },
+            { s: "Zámecký pán měl velmi vzácný pří<span style='color:#fbbf24'>b_t</span>ek.", word: "příbytek", opts: ["y", "i"], c: "y", h: "Příbytek souvisí se slovem BYDLIT – krátké tvrdé Y." },
+            { s: "Dědeček pokosil na okraji pole vysoké <span style='color:#fbbf24'>b_l</span>í.", word: "býlí", opts: ["ý", "í"], c: "ý", h: "Býlí je plevel (od slova bylina) – dlouhé tvrdé Ý." }
         ];
         let r3Pos = 0;
 
@@ -1685,7 +1695,11 @@
             document.getElementById('owl-text').innerText = q.h;
             const optsDiv = document.getElementById('r3-options');
             optsDiv.innerHTML = '';
-            q.opts.forEach(letter => {
+
+            // Náhodné promíchání možností, aby správná nebyla vždy první
+            const shuffledOpts = [...q.opts].sort(() => Math.random() - 0.5);
+
+            shuffledOpts.forEach(letter => {
                 const btn = document.createElement('button');
                 btn.className = 'letter-btn';
                 btn.innerText = letter.toUpperCase();
@@ -1698,6 +1712,7 @@
                         renderR3();
                     } else {
                         playSound('error');
+                        logWrongWord(3, q.word + " (zvoleno " + letter.toUpperCase() + ")");
                         if (r3Pos > 0) r3Pos--;
                         document.getElementById('r3-feedback').innerHTML = "<span style='color:#f87171'>❌ Slepá ulička! Vracíš se o krok zpět.</span>";
                         renderR3();
@@ -1707,7 +1722,7 @@
             });
         }
 
-        /* ================= 4. DETEKTIVNÍ LUPA (3 RŮZNÉ DOPISY + KONTROLA NA KONCI) ================= */
+        /* ================= 4. DETEKTIVNÍ LUPA (POTVRZENÍ TLAČÍTKEM OK PŘI CHYBĚ) ================= */
         const r4Letters = [
             {
                 hint: "Hledej 4 chyby u slov příbuzných ke slovům BÝT, BYDLIT, BÝK a BYLINA.",
@@ -1760,9 +1775,11 @@
 
         let r4CurrentLetter = 0;
         let r4SelectedIndices = new Set();
+        let r4WaitingOk = false;
 
         function initR4() {
             r4SelectedIndices.clear();
+            r4WaitingOk = false;
             const letter = r4Letters[r4CurrentLetter];
             document.getElementById('r4-letter-num').innerText = (r4CurrentLetter + 1) + " / 3";
             document.getElementById('r4-stars').innerText = "Označeno slov: 0 / 4";
@@ -1778,7 +1795,7 @@
                 span.innerText = item.t + ' ';
                 span.onclick = () => {
                     hideOwl();
-                    if (state.done[4]) return;
+                    if (state.done[4] || r4WaitingOk) return;
                     if (r4SelectedIndices.has(idx)) {
                         r4SelectedIndices.delete(idx);
                         span.classList.remove('selected');
@@ -1796,9 +1813,15 @@
             });
         }
 
+        function nextR4Letter() {
+            r4CurrentLetter = (r4CurrentLetter + 1) % r4Letters.length;
+            initR4();
+            document.getElementById('r4-feedback').innerHTML = "Zkus pozorně přečíst tento dopis a označ všechny 4 chyby!";
+        }
+
         function verifyR4() {
             hideOwl();
-            if (state.done[4]) return;
+            if (state.done[4] || r4WaitingOk) return;
             const fb = document.getElementById('r4-feedback');
 
             if (r4SelectedIndices.size < 4) {
@@ -1810,10 +1833,18 @@
             const letter = r4Letters[r4CurrentLetter];
             const spans = document.querySelectorAll('#r4-text .clickable-word');
             let allCorrect = true;
+            let wrongDetails = [];
 
             r4SelectedIndices.forEach(idx => {
                 if (!letter.words[idx].err) {
                     allCorrect = false;
+                    wrongDetails.push("označeno „" + letter.words[idx].t.replace(/[.,!?]/g, '') + "“");
+                }
+            });
+
+            letter.words.forEach((w, idx) => {
+                if (w.err && !r4SelectedIndices.has(idx)) {
+                    wrongDetails.push("přehlédnuto „" + w.t.replace(/[.,!?]/g, '') + "“");
                 }
             });
 
@@ -1829,20 +1860,33 @@
                 unlockDigit(4);
             } else {
                 playSound('error');
+                r4WaitingOk = true;
+                logWrongWord(4, wrongDetails.join(", "));
+                document.getElementById('r4-check-btn').style.display = 'none';
+
                 r4SelectedIndices.forEach(idx => {
                     spans[idx].classList.remove('selected');
-                    spans[idx].classList.add('wrong-final');
+                    if (letter.words[idx].err) {
+                        spans[idx].classList.add('fixed');
+                    } else {
+                        spans[idx].classList.add('wrong-final');
+                    }
                 });
-                fb.innerHTML = "<span style='color:#f87171'>❌ Některé slovo bylo správně nebo jsi chybu přehlédl! Začínáš znovu s novým dopisem...</span>";
-                setTimeout(() => {
-                    r4CurrentLetter = (r4CurrentLetter + 1) % r4Letters.length;
-                    initR4();
-                    fb.innerHTML = "Zkus pozorně přečíst tento dopis a označ všechny 4 chyby!";
-                }, 1700);
+
+                fb.innerHTML = `
+                    <div style="background:rgba(220,38,38,0.2); border:2px solid #f87171; border-radius:12px; padding:12px; margin-top:8px;">
+                        <div style="color:#fca5a5; font-weight:bold; margin-bottom:8px;">
+                            ❌ Některé označené slovo bylo napsané správně, nebo jsi chybu přehlédl! Prohlédni si červeně označená slova v dopise.
+                        </div>
+                        <button type="button" onclick="nextR4Letter()" style="background:#ef4444; color:white; border:none; padding:10px 20px; border-radius:10px; font-weight:bold; font-size:16px; cursor:pointer;">
+                            Rozumím (OK) – zkusit nový dopis ➡️
+                        </button>
+                    </div>
+                `;
             }
         }
 
-        /* ================= 5. KOUZELNÁ VÁHA (NAKLÁNĚNÍ A PŘESUN ZÁVAŽÍ) ================= */
+        /* ================= 5. KOUZELNÁ VÁHA ================= */
         const r5Riddles = [
             { q: "Zvíře, které se živí pouze rostlinami:", opts: ["býložravec", "bíložravec", "masožravec"], c: 0, h: "Žere býlí a byliny – píšeme tvrdé Y (býložravec)." },
             { q: "Místo, kde člověk trvale žije:", opts: ["bidliště", "bydliště", "bělidlo"], c: 1, h: "Souvisí se slovem BYDLIT – píšeme tvrdé Y (bydliště)." },
@@ -1896,6 +1940,7 @@
                         }, 1300);
                     } else {
                         playSound('error');
+                        logWrongWord(5, opt + " (správně " + q.opts[q.c] + ")");
                         document.getElementById('r5-feedback').innerHTML = "<span style='color:#f87171'>❌ Závaží '" + opt + "' váhu nevyrovnalo, zkus jiné!</span>";
                     }
                 };
@@ -1903,7 +1948,7 @@
             });
         }
 
-       /* ================= FINÁLNÍ ZÁMEK A ODESLÁNÍ VÝSLEDKŮ ================= */
+        /* ================= FINÁLNÍ ZÁMEK A ODESLÁNÍ VÝSLEDKŮ ================= */
         function checkFinalCode() {
             hideOwl();
             const code = ['d1','d2','d3','d4','d5'].map(id => document.getElementById(id).value.trim()).join('');
@@ -1915,11 +1960,11 @@
                 document.getElementById('diploma-box').style.display = 'block';
                 document.getElementById('owl-text').innerText = "Hurá! Krystal je zachráněn! Napiš si své jméno do diplomu a můžeš si ho vytisknout!";
 
-                // Odeslání výsledků do Google Tabulky
                 if (window.gameSession && typeof sendGameResults === 'function') {
                     const errs = window.gameSession.errors || [0, 0, 0, 0, 0];
                     const totalErrs = errs.reduce((a, b) => a + b, 0);
-                    sendGameResults(totalErrs, errs[0], errs[1], errs[2], errs[3], errs[4]);
+                    const wrongList = (window.gameSession.wrongWords || []).join("; ");
+                    sendGameResults(totalErrs, errs[0], errs[1], errs[2], errs[3], errs[4], wrongList);
                 }
             } else {
                 playSound('error');
@@ -1927,7 +1972,7 @@
             }
         }
 
-     // Automatické započítání každé chyby podle právě viditelné komnaty
+        // Automatické započítání každé chyby podle právě viditelné komnaty
         const _origPlaySound = playSound;
         playSound = function(type) {
             if (type === 'error' && window.gameSession) {
@@ -1945,6 +1990,7 @@
         /* Inicializace umístění Sovy Běly po načtení stránky */
         updateOwlPlacement('screen-intro');
     </script>
+
 <!-- === MODUL PRO LICENCE A STATISTIKY (GOOGLE SHEETS) === -->
 <style>
   #auth-overlay {
@@ -1978,7 +2024,7 @@
 
 <div id="auth-overlay">
   <div class="auth-card">
-    <h2>🦉 Vstup do hry (v2)</h2>
+    <h2>🦉 Vstup do hry</h2>
     <p>Zadej své jméno a kód třídy od paní učitelky.</p>
     <input type="text" class="auth-input js-name" placeholder="Tvé jméno (např. Jan Novák)" autocomplete="off">
     <input type="text" class="auth-input js-code" placeholder="Kód třídy (pro zkoušku napiš DEMO)" style="text-transform:uppercase;" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAndStart(this)">
@@ -1989,7 +2035,7 @@
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMmCv3iovqrBfn6TVfTb_NcTRgOvQEcPCAoMw3J25BMBGu-sPmoH5fhHcGCbvDmlCa2A/exec";
-  window.gameSession = { name: "", code: "", startTime: 0, errors: [0, 0, 0, 0, 0], sent: false };
+  window.gameSession = { name: "", code: "", startTime: 0, errors: [0, 0, 0, 0, 0], wrongWords: [], sent: false };
 
   async function verifyAndStart(el) {
     const card = el.closest(".auth-card");
@@ -2028,7 +2074,7 @@
     }
   }
 
-  function sendGameResults(errTotal = 0, err1 = 0, err2 = 0, err3 = 0, err4 = 0, err5 = 0) {
+  function sendGameResults(errTotal = 0, err1 = 0, err2 = 0, err3 = 0, err4 = 0, err5 = 0, wrongWords = "") {
     if (window.gameSession.sent || !window.gameSession.code) return;
     window.gameSession.sent = true;
     const totalSec = Math.round((Date.now() - window.gameSession.startTime) / 1000);
@@ -2038,9 +2084,12 @@
       name: window.gameSession.name,
       time: totalSec,
       errTotal: errTotal,
-      err1: err1, err2: err2, err3: err3, err4: err4, err5: err5
+      err1: err1, err2: err2, err3: err3, err4: err4, err5: err5,
+      wrongWords: wrongWords,
+      t: Date.now()
     });
-    fetch(`${SCRIPT_URL}?${params.toString()}`, { mode: "no-cors" });
+    const ping = new Image();
+    ping.src = `${SCRIPT_URL}?${params.toString()}`;
   }
 </script>
 <!-- === KONEC MODULU === -->
